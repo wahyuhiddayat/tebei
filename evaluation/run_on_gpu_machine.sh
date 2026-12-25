@@ -34,5 +34,13 @@ if [ ! -f data/photos-verified ]; then
   touch data/photos-verified
 fi
 
+if [ ! -f data/models-downloaded ]; then
+  log "downloading models"
+  python -m evaluation.download_models
+  touch data/models-downloaded
+fi
+# A slow connection must not fail or delay a run.
+export HF_HUB_OFFLINE=1
+
 log "machine ready"
 exec python -m evaluation.experiment "$@" --workers 8
