@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".webp")
 
@@ -10,16 +10,12 @@ class Settings(BaseSettings):
     .env file during development.
     """
 
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     APP_NAME: str = "Text-Image Search Engine"
-    DATA_DIR: str = "data/raw"
     IMAGES_DIR: str = "data/raw/Images"
     CAPTIONS_FILE: str = "data/raw/captions.txt"
     INDEX_DIR: str = "data/index"
     MAX_UPLOAD_SIZE: int = 5 * 1024 * 1024
     GEMINI_API_KEY: str = ""
-
-    class Config:
-        env_file = ".env"
-
-
-settings = Settings()
+    DEVICE: str = "cpu"

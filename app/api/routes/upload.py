@@ -3,10 +3,9 @@ from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
-from app.core.config import IMAGE_EXTENSIONS, settings
+from app.core.config import IMAGE_EXTENSIONS
 from app.core.rate_limit import limiter
-from app.services.clip_service import InvalidImageError, clip_service
-from app.services.data_store import data_store
+from app.services.image_encoder import InvalidImageError, open_image
 
 router = APIRouter()
 
@@ -20,15 +19,14 @@ def upload_image(
 ):
     """Upload a new image with a caption and insert it into the live index.
 
-    The image is encoded with CLIP and added to the FAISS index immediately,
-    making it searchable without a server restart. The caption is appended to
-    ``captions.txt`` for persistence across restarts.
+    The photo and its caption are saved to disk and searchable immediately.
 
     Raises:
         413: if the file exceeds ``MAX_UPLOAD_SIZE`` (default 5 MB).
         400: if the caption is blank, the file extension is not in
             ``IMAGE_EXTENSIONS``, or the file cannot be read as an image.
     """
+    settings, pipeline = request.app.state.settings, request.app.state.pipeline
     caption = caption.strip()
     if not caption:
         raise HTTPException(status_code=400, detail="The caption must not be blank")
@@ -47,7 +45,7 @@ def upload_image(
 
     # Encoding comes first so that a broken photo leaves nothing behind.
     try:
-        embedding = clip_service.encode_image(image_bytes)
+        embedding = pipeline.encoder.encode_images([open_image(image_bytes)])
     except InvalidImageError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
@@ -57,8 +55,8 @@ def upload_image(
     with open(dest, "wb") as f:
         f.write(image_bytes)
 
-    clip_service.add_image(embedding, image_id)
-    data_store.add_image(image_id, caption)
+    pipeline.index.add(embedding, [image_id])
+    pipeline.captions.add(image_id, caption)
 
     return {
         "image_id": image_id,

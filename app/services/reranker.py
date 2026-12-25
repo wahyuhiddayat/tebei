@@ -1,63 +1,38 @@
 import threading
 
 import numpy as np
+from sentence_transformers import CrossEncoder
 
-MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+from app.services.image_index import Hits
+
+MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L6-v2"
+MODEL_REVISION = "233902d25c440f23af6f7d6e94d2946bac0bee0a"
 
 
 class Reranker:
-    """Cross-encoder reranker that scores (query, caption) text pairs.
+    """Cross-encoder that scores how well the captions of a photo answer a query.
 
-    Uses ``ms-marco-MiniLM-L-6-v2``, a lightweight cross-encoder fine-tuned
-    for passage re-ranking on MS MARCO. Raw logits are converted to
-    probabilities via a sigmoid so scores fall in the (0, 1) range.
+    Uses ``ms-marco-MiniLM-L6-v2``, a small model fine-tuned for passage
+    re-ranking on MS MARCO.
     """
 
-    def __init__(self):
-        self._model = None
+    def __init__(self, device: str = "cpu"):
+        self._model = CrossEncoder(MODEL_NAME, revision=MODEL_REVISION, device=device)
         # Requests run in several threads, and the tokenizer cannot be shared.
-        self._lock = threading.RLock()
+        self._lock = threading.Lock()
 
-    def load(self):
-        """Load the cross-encoder model unless it is already in memory."""
-        with self._lock:
-            if self._model is not None:
-                return
-            from sentence_transformers import CrossEncoder
+    def rerank(self, query: str, candidates: Hits, captions: dict[str, list[str]]) -> Hits:
+        """Reorder candidates by the relevance of their joined captions.
 
-            self._model = CrossEncoder(MODEL_NAME)
-
-    def rerank(
-        self,
-        query: str,
-        candidates: list[tuple[str, float]],
-        captions: dict[str, list[str]],
-        top_k: int = 12,
-    ) -> list[tuple[str, float]]:
-        """Re-score and reorder candidates using cross-encoder inference.
-
-        Each candidate is paired with all of its captions, joined into one
-        passage, as input to the cross-encoder. The model scores all
-        pairs in a single batch, applies a sigmoid, and returns the top-k
-        results sorted by descending score.
+        Returns:
+            All candidates with scores between 0 and 1, best first.
         """
-        self.load()
         if not candidates:
             return []
-
-        pairs = [
-            (query, " ".join(captions.get(img_id, [])))
-            for img_id, _ in candidates
-        ]
+        image_ids = [image_id for image_id, _ in candidates]
+        pairs = [(query, " ".join(captions.get(image_id, []))) for image_id in image_ids]
         with self._lock:
-            scores = self._model.predict(pairs)
-        scores = 1 / (1 + np.exp(-scores))
-        reranked = sorted(
-            zip([img_id for img_id, _ in candidates], scores),
-            key=lambda x: x[1],
-            reverse=True,
-        )
-        return [(img_id, float(score)) for img_id, score in reranked[:top_k]]
-
-
-reranker = Reranker()
+            logits = self._model.predict(pairs)
+        # The model returns raw logits, so the sigmoid is applied here.
+        scores = (1 / (1 + np.exp(-logits))).tolist()
+        return sorted(zip(image_ids, scores), key=lambda hit: hit[1], reverse=True)

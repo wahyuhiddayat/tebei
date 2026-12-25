@@ -13,16 +13,16 @@ help:
 
 install:
 	$(PYTHON) -m venv env
-	. env/bin/activate && $(PIP) install -r requirements.txt
+	. env/bin/activate && $(PIP) install -r requirements.txt -c constraints.txt
 
 run:
 	uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 test:
-	pytest tests/ -v
+	pytest -v
 
 lint:
 	ruff check app/ evaluation/ scripts/ tests/
 
 build-index:
-	$(PYTHON) scripts/build_index.py
+	$(PYTHON) -m scripts.build_index

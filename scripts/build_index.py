@@ -1,78 +1,90 @@
-#!/usr/bin/env python3
-"""Encode all dataset images with CLIP and build a FAISS index.
+import argparse
+import logging
+import time
+from pathlib import Path
 
-Run from the project root:
-    source env/bin/activate
-    python scripts/build_index.py
-"""
-import json
-import os
-import sys
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, Dataset
+from transformers import BaseImageProcessor
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app.core.config import IMAGE_EXTENSIONS, Settings
+from app.core.pipeline_config import IMAGE_MODELS
+from app.services.image_encoder import ImageEncoder, open_image, preprocess
+from app.services.image_index import ImageIndex
 
-# Imported first because the app package sets the OpenMP limits.
-from app.core.config import IMAGE_EXTENSIONS, settings  # noqa: E402, I001
-
-import faiss  # noqa: E402
-import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
-from sentence_transformers import SentenceTransformer  # noqa: E402
-from tqdm import tqdm  # noqa: E402
-
-IMAGE_MODEL_NAME = "clip-ViT-B-32"  # image encoder (standard CLIP)
 BATCH_SIZE = 64
+LOG_EVERY_BATCHES = 50
+
+logger = logging.getLogger("build_index")
 
 
-def main():
-    print(f"Model : {IMAGE_MODEL_NAME}")
-    model = SentenceTransformer(IMAGE_MODEL_NAME, device="cpu")
+class PhotoFiles(Dataset):
+    """Reads and preprocesses photos, so that worker processes can share the work."""
 
-    images_dir = settings.IMAGES_DIR
-    index_dir = settings.INDEX_DIR
-    os.makedirs(index_dir, exist_ok=True)
+    def __init__(self, paths: list[Path], processor: BaseImageProcessor):
+        self._paths = paths
+        self._processor = processor
 
-    image_files = sorted(
-        f for f in os.listdir(images_dir)
-        if f.lower().endswith(IMAGE_EXTENSIONS)
+    def __len__(self) -> int:
+        """Return the number of photos."""
+        return len(self._paths)
+
+    def __getitem__(self, position: int) -> torch.Tensor:
+        """Return the pixels of one photo.
+
+        Raises:
+            InvalidImageError: if the photo cannot be read.
+        """
+        photo = open_image(self._paths[position].read_bytes())
+        return preprocess(self._processor, [photo])[0]
+
+
+def build_index(settings: Settings, model_name: str, workers: int = 0) -> ImageIndex:
+    """Embed every photo in the image directory and save the index of one model.
+
+    Args:
+        settings: where the photos and indexes are, and which device to use.
+        model_name: a key of ``IMAGE_MODELS``.
+        workers: number of processes that read photos. 0 reads them in this process.
+
+    Raises:
+        FileExistsError: if the model already has an index.
+    """
+    index = ImageIndex(Path(settings.INDEX_DIR) / model_name, model_name)
+    if index.exists():
+        raise FileExistsError(f"{model_name} already has an index in {settings.INDEX_DIR}")
+    paths = sorted(
+        path
+        for path in Path(settings.IMAGES_DIR).iterdir()
+        if path.suffix.lower() in IMAGE_EXTENSIONS
     )
-    print(f"Images: {len(image_files)} found in {images_dir}")
+    logger.info("Encoding %d photos with %s on %s", len(paths), model_name, settings.DEVICE)
+    encoder = ImageEncoder(model_name, settings.DEVICE)
+    batches = DataLoader(
+        PhotoFiles(paths, encoder.processor), batch_size=BATCH_SIZE, num_workers=workers
+    )
+    started = time.perf_counter()
+    embeddings = []
+    for number, pixels in enumerate(batches, start=1):
+        embeddings.append(encoder.encode_pixels(pixels))
+        if number % LOG_EVERY_BATCHES == 0:
+            photos = number * BATCH_SIZE
+            speed = photos / (time.perf_counter() - started)
+            logger.info("%d/%d photos, %.0f photos/s", photos, len(paths), speed)
+    index.add(np.concatenate(embeddings), [path.name for path in paths])
+    logger.info("Saved %d photos in %.0f s", len(index), time.perf_counter() - started)
+    return index
 
-    all_embeddings: list[np.ndarray] = []
-    all_ids: list[str] = []
 
-    for i in tqdm(range(0, len(image_files), BATCH_SIZE), desc="Encoding"):
-        batch_files = image_files[i: i + BATCH_SIZE]
-        imgs, ids = [], []
-        for fname in batch_files:
-            try:
-                img = Image.open(os.path.join(images_dir, fname)).convert("RGB")
-                imgs.append(img)
-                ids.append(fname)
-            except Exception as e:
-                print(f"  skip {fname}: {e}")
-        if imgs:
-            embs = model.encode(imgs, convert_to_numpy=True, normalize_embeddings=True)
-            all_embeddings.append(embs)
-            all_ids.extend(ids)
-
-    matrix = np.vstack(all_embeddings).astype(np.float32)
-    print(f"Matrix : {matrix.shape}")
-
-    # Exact search. Inner product equals cosine similarity for normalised vectors.
-    index = faiss.IndexFlatIP(matrix.shape[1])
-    index.add(matrix)
-
-    index_path = os.path.join(index_dir, "image_index.faiss")
-    ids_path = os.path.join(index_dir, "image_ids.json")
-
-    faiss.write_index(index, index_path)
-    with open(ids_path, "w") as f:
-        json.dump(all_ids, f)
-
-    print(f"Saved  : {index.ntotal} vectors")
-    print(f"Index  : {index_path}")
-    print(f"IDs    : {ids_path}")
+def main() -> None:
+    """Embed all photos with an image model and save the search index."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--model", choices=IMAGE_MODELS, default="clip")
+    parser.add_argument("--workers", type=int, default=0, help="processes that read photos")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    build_index(Settings(), args.model, args.workers)
 
 
 if __name__ == "__main__":

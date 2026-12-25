@@ -2,38 +2,39 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Upload
 
 from app.core.rate_limit import limiter
 from app.models.schemas import MAX_TOP_K, SearchRequest, SearchResponse, SearchResult
-from app.services.clip_service import InvalidImageError
-from app.services.data_store import data_store
-from app.services.image_retrieval import ImageRetriever
-from app.services.text_retrieval import TextRetriever
+from app.services.image_encoder import InvalidImageError, open_image
+from app.services.image_index import Hits
+from app.services.search_pipeline import SearchPipeline
 
 # The search routes are plain functions so that FastAPI runs them in worker threads.
 # As coroutines, one slow model call would block every other request.
 router = APIRouter()
-text_retriever = TextRetriever()
-image_retriever = ImageRetriever()
+
+
+def build_response(query: str, hits: Hits, pipeline: SearchPipeline) -> SearchResponse:
+    """Add the photo address and first caption to every hit."""
+    results = [
+        SearchResult(
+            image_id=image_id,
+            image_url=f"/images/{image_id}",
+            score=round(score, 4),
+            caption=pipeline.captions.first_caption(image_id),
+        )
+        for image_id, score in hits
+    ]
+    return SearchResponse(query=query, results=results, total=len(results))
 
 
 @router.post("/text", response_model=SearchResponse)
 @limiter.limit("15/minute")
 def text_search(request: Request, search_request: SearchRequest):
-    """Search images using a natural language query.
+    """Search photos with a natural language query.
 
-    Runs the full text pipeline: translation → LLM expansion → Rocchio PRF →
-    hybrid CLIP + BM25 retrieval → RRF fusion → cross-encoder reranking.
     Rate-limited to 15 requests per minute per IP.
     """
-    hits = text_retriever.search(search_request.query, top_k=search_request.top_k)
-    results = [
-        SearchResult(
-            image_id=h["image_id"],
-            image_url=f"/images/{h['image_id']}",
-            score=h["score"],
-            caption=h["caption"],
-        )
-        for h in hits
-    ]
-    return SearchResponse(query=search_request.query, results=results, total=len(results))
+    pipeline = request.app.state.pipeline
+    hits = pipeline.search_text(search_request.query, search_request.top_k)
+    return build_response(search_request.query, hits, pipeline)
 
 
 @router.post("/image", response_model=SearchResponse)
@@ -43,37 +44,28 @@ def image_search(
     image: UploadFile = File(...),
     top_k: int = Form(12, ge=1, le=MAX_TOP_K),
 ):
-    """Find images visually similar to an uploaded query image.
+    """Find photos that look like an uploaded photo.
 
-    Encodes the image with CLIP, refines the embedding with Rocchio PRF, and
-    searches the FAISS index. Rate-limited to 10 requests per minute per IP.
+    Rate-limited to 10 requests per minute per IP.
 
     Raises:
         400: if the file cannot be read as an image.
     """
+    pipeline = request.app.state.pipeline
     try:
-        hits = image_retriever.search(image.file.read(), top_k=top_k)
+        photo = open_image(image.file.read())
     except InvalidImageError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    results = [
-        SearchResult(
-            image_id=h["image_id"],
-            image_url=f"/images/{h['image_id']}",
-            score=h["score"],
-            caption=h["caption"],
-        )
-        for h in hits
-    ]
-    return SearchResponse(query="image similarity search", results=results, total=len(results))
+    return build_response("image similarity search", pipeline.search_image(photo, top_k), pipeline)
 
 
 @router.get("/suggestions")
-async def get_suggestions():
-    """Return a curated list of popular search terms derived from caption frequency."""
-    return {"suggestions": data_store.suggestions}
+async def get_suggestions(request: Request):
+    """Return popular search terms derived from caption frequency."""
+    return {"suggestions": request.app.state.suggestions.popular}
 
 
 @router.get("/autocomplete")
-async def autocomplete(q: str = Query("", min_length=1)):
-    """Return autocomplete completions for the given prefix using the Patricia trie."""
-    return {"results": data_store.autocomplete(q)}
+async def autocomplete(request: Request, q: str = Query("", min_length=1)):
+    """Return caption terms that start with the given prefix."""
+    return {"results": request.app.state.suggestions.autocomplete(q)}

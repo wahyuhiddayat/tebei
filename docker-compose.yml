@@ -11,6 +11,9 @@ services:
       - ./data:/app/data
       - ./app:/app/app
       - hf_cache:/root/.cache/huggingface
+    env_file:
+      - path: .env
+        required: false
     environment:
       - PYTHONUNBUFFERED=1
     healthcheck:
