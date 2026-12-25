@@ -9,7 +9,7 @@ help:
 	@echo "  make run          Start the dev server (hot-reload)"
 	@echo "  make test         Run test suite"
 	@echo "  make lint         Check code style with ruff"
-	@echo "  make build-index  Trigger index build via API"
+	@echo "  make build-index  Encode the photos and build the FAISS index"
 
 install:
 	$(PYTHON) -m venv env
@@ -22,7 +22,7 @@ test:
 	pytest tests/ -v
 
 lint:
-	ruff check app/ tests/
+	ruff check app/ evaluation/ scripts/ tests/
 
 build-index:
-	curl -s -X POST http://localhost:8000/api/index/build | python3 -m json.tool
+	$(PYTHON) scripts/build_index.py

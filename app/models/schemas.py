@@ -1,12 +1,15 @@
-from pydantic import BaseModel
 from typing import List
+
+from pydantic import BaseModel, Field
+
+MAX_TOP_K = 100
 
 
 class SearchRequest(BaseModel):
     """Payload for a text-to-image search request."""
 
-    query: str
-    top_k: int = 12
+    query: str = Field(max_length=500)
+    top_k: int = Field(default=12, ge=1, le=MAX_TOP_K)
 
 
 class SearchResult(BaseModel):

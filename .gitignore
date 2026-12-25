@@ -22,6 +22,8 @@ ENV/
 # Data & index (usually large — store in DVC or cloud)
 data/raw/
 data/index/
+data/index-original/
+evaluation/logs/
 
 # Notebooks output
 notebooks/.ipynb_checkpoints/

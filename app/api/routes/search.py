@@ -1,21 +1,22 @@
-from fastapi import APIRouter, Request, UploadFile, File, Form, Query
-from slowapi import Limiter
-from slowapi.util import get_remote_address
+from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 
-from app.models.schemas import SearchRequest, SearchResponse, SearchResult
+from app.core.rate_limit import limiter
+from app.models.schemas import MAX_TOP_K, SearchRequest, SearchResponse, SearchResult
+from app.services.clip_service import InvalidImageError
 from app.services.data_store import data_store
 from app.services.image_retrieval import ImageRetriever
 from app.services.text_retrieval import TextRetriever
 
+# The search routes are plain functions so that FastAPI runs them in worker threads.
+# As coroutines, one slow model call would block every other request.
 router = APIRouter()
-limiter = Limiter(key_func=get_remote_address)
 text_retriever = TextRetriever()
 image_retriever = ImageRetriever()
 
 
 @router.post("/text", response_model=SearchResponse)
 @limiter.limit("15/minute")
-async def text_search(request: Request, search_request: SearchRequest):
+def text_search(request: Request, search_request: SearchRequest):
     """Search images using a natural language query.
 
     Runs the full text pipeline: translation → LLM expansion → Rocchio PRF →
@@ -37,18 +38,23 @@ async def text_search(request: Request, search_request: SearchRequest):
 
 @router.post("/image", response_model=SearchResponse)
 @limiter.limit("10/minute")
-async def image_search(
+def image_search(
     request: Request,
     image: UploadFile = File(...),
-    top_k: int = Form(12),
+    top_k: int = Form(12, ge=1, le=MAX_TOP_K),
 ):
     """Find images visually similar to an uploaded query image.
 
     Encodes the image with CLIP, refines the embedding with Rocchio PRF, and
     searches the FAISS index. Rate-limited to 10 requests per minute per IP.
+
+    Raises:
+        400: if the file cannot be read as an image.
     """
-    image_bytes = await image.read()
-    hits = image_retriever.search(image_bytes, top_k=top_k)
+    try:
+        hits = image_retriever.search(image.file.read(), top_k=top_k)
+    except InvalidImageError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     results = [
         SearchResult(
             image_id=h["image_id"],

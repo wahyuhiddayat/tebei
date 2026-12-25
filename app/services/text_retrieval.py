@@ -1,7 +1,12 @@
+import logging
+
+from deep_translator import GoogleTranslator
+
 from app.services.data_store import data_store
 from app.services.query_expansion import expand_with_llm
 from app.services.reranker import reranker
-from deep_translator import GoogleTranslator
+
+logger = logging.getLogger(__name__)
 
 RERANKER_FALLBACK_THRESHOLD = 0.1
 
@@ -15,7 +20,8 @@ def _translate_to_english(query: str) -> str:
     try:
         translated = GoogleTranslator(source="auto", target="en").translate(query)
         return translated if translated else query
-    except Exception:
+    except Exception as error:
+        logger.warning("Translation failed, searching the original query: %s", error)
         return query
 
 

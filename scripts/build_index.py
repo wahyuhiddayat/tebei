@@ -9,16 +9,16 @@ import json
 import os
 import sys
 
-import faiss
-import numpy as np
-from PIL import Image
-from tqdm import tqdm
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sentence_transformers import SentenceTransformer
+# Imported first because the app package sets the OpenMP limits.
+from app.core.config import IMAGE_EXTENSIONS, settings  # noqa: E402, I001
 
-from app.core.config import settings
+import faiss  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+from sentence_transformers import SentenceTransformer  # noqa: E402
+from tqdm import tqdm  # noqa: E402
 
 IMAGE_MODEL_NAME = "clip-ViT-B-32"  # image encoder (standard CLIP)
 BATCH_SIZE = 64
@@ -34,7 +34,7 @@ def main():
 
     image_files = sorted(
         f for f in os.listdir(images_dir)
-        if f.lower().endswith((".jpg", ".jpeg", ".png"))
+        if f.lower().endswith(IMAGE_EXTENSIONS)
     )
     print(f"Images: {len(image_files)} found in {images_dir}")
 
@@ -59,25 +59,19 @@ def main():
     matrix = np.vstack(all_embeddings).astype(np.float32)
     print(f"Matrix : {matrix.shape}")
 
-    # HNSW graph index for approximate nearest neighbor search (L2 distance).
-    # For L2-normalized vectors, minimizing L2 is equivalent to maximizing cosine similarity.
-    M = 32
-    index = faiss.IndexHNSWFlat(matrix.shape[1], M)
-    index.hnsw.efConstruction = 128
+    # Exact search. Inner product equals cosine similarity for normalised vectors.
+    index = faiss.IndexFlatIP(matrix.shape[1])
     index.add(matrix)
 
     index_path = os.path.join(index_dir, "image_index.faiss")
     ids_path = os.path.join(index_dir, "image_ids.json")
-    matrix_path = os.path.join(index_dir, "image_matrix.npy")
 
     faiss.write_index(index, index_path)
     with open(ids_path, "w") as f:
         json.dump(all_ids, f)
-    np.save(matrix_path, matrix)
 
-    print(f"Saved  : {index.ntotal} vectors (HNSW M={M})")
+    print(f"Saved  : {index.ntotal} vectors")
     print(f"Index  : {index_path}")
-    print(f"Matrix : {matrix_path}")
     print(f"IDs    : {ids_path}")
 
 

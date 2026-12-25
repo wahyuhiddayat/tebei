@@ -1,25 +1,17 @@
 import logging
 import os
-
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
-os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
-os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
 from app.api.routes import search, upload
 from app.core.config import settings
+from app.core.rate_limit import limiter
 
-limiter = Limiter(key_func=get_remote_address, default_limits=["30/minute"])
 logger = logging.getLogger(__name__)
 
 os.makedirs(settings.IMAGES_DIR, exist_ok=True)
@@ -28,12 +20,14 @@ os.makedirs(settings.INDEX_DIR, exist_ok=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load the CLIP model and FAISS index once at startup so the first request
+    """Load both models and the FAISS index once at startup so the first request
     does not pay the cold-start cost."""
     from app.services.clip_service import clip_service
+    from app.services.reranker import reranker
 
-    logger.info("Loading CLIP model and FAISS index...")
+    logger.info("Loading models and FAISS index...")
     clip_service.is_ready()
+    reranker.load()
     logger.info("Models loaded.")
     yield
 

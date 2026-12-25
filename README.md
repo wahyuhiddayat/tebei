@@ -2,8 +2,6 @@
 
 > A multimodal search engine that retrieves images using natural language queries or similar images, powered by CLIP embeddings, FAISS vector indexing, BM25 lexical search, LLM query expansion, and cross-encoder reranking.
 
-**Live demo:** https://tebei.hafizmuh.site/
-
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
 ![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F32-purple)
@@ -59,11 +57,11 @@ The system combines multiple retrieval strategies — semantic vector search, BM
 | **Image-to-image search** | Visual similarity search using CLIP image embeddings with Rocchio pseudo-relevance feedback |
 | **LLM query expansion** | Gemini 2.5 Flash generates 3 visual descriptions per query; CLIP encodes them and averages vectors to enrich the query representation |
 | **Pseudo-relevance feedback** | Rocchio algorithm refines the query vector using the top-K retrieved results as positive examples and the most dissimilar vectors as negative examples |
-| **Cross-encoder reranking** | A `ms-marco-MiniLM-L-6-v2` cross-encoder rescores `(query, caption)` pairs and reorders final results |
+| **Cross-encoder reranking** | A `ms-marco-MiniLM-L-6-v2` cross-encoder rescores the query against all captions of each candidate and reorders final results |
 | **Multilingual queries** | Automatic language detection and translation to English via Google Translate before encoding |
-| **Autocomplete** | Patricia tree (compressed trie) over all caption tokens, providing O(k) prefix lookup |
-| **Search suggestions** | Curated popular terms derived from caption token frequency at index build time |
-| **Image upload** | Users can add new images with captions; the system encodes and inserts them into the live FAISS index |
+| **Autocomplete** | Patricia tree (compressed trie) over the 500 most frequent caption words and 200 most frequent word pairs, providing O(k) prefix lookup |
+| **Search suggestions** | Curated popular terms derived from caption token frequency at startup |
+| **Image upload** | Users can add new images with captions; the system encodes and adds them to the live FAISS and BM25 indexes |
 | **Rate limiting** | Per-IP throttling via slowapi to ensure fair access under concurrent load |
 
 ---
@@ -98,7 +96,7 @@ The system combines multiple retrieval strategies — semantic vector search, BM
 │  ┌─────────────────────────────────────────────────────┐  │
 │  │               CLIPService (shared)                  │  │
 │  │   SentenceTransformer(clip-ViT-B-32)                │  │
-│  │   FAISS IndexFlatIP  │  Raw vector matrix (NumPy)   │  │
+│  │   FAISS IndexFlatIP                                 │  │
 │  └─────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────┘
                          │
@@ -106,7 +104,6 @@ The system combines multiple retrieval strategies — semantic vector search, BM
               │      data/index/    │
               │  image_index.faiss  │
               │  image_ids.json     │
-              │  image_matrix.npy   │
               └─────────────────────┘
 ```
 
@@ -130,7 +127,7 @@ User query
     ▼
 [3] Pseudo-Relevance Feedback (Rocchio)
     │  positive  = top-10 most similar vectors (FAISS search)
-    │  negative  = top-10 most dissimilar vectors (brute-force dot product)
+    │  negative  = top-10 most dissimilar vectors (FAISS search with -q)
     │  refined   = α·q + β·mean(positive) - γ·mean(negative)
     │  α=1.0, β=0.75, γ=0.15
     │
@@ -147,7 +144,7 @@ User query
                    ▼
            [5] Cross-Encoder Reranking
                ms-marco-MiniLM-L-6-v2
-               scores (query, caption) pairs
+               scores (query, all captions) pairs
                falls back to RRF order if top score < 0.1
                    │
                    ▼
@@ -190,9 +187,9 @@ Top-K visually similar images
 | **Reranker** | cross-encoder/ms-marco-MiniLM-L-6-v2 | Cross-attention over `(query, caption)` pairs provides more accurate relevance signal than bi-encoder scores |
 | **LLM expansion** | Gemini 2.5 Flash | Generates visual descriptions to enrich abstract queries |
 | **Translation** | deep-translator (Google Translate) | Enables multilingual queries without a separate multilingual CLIP |
-| **Autocomplete** | Patricia tree (compressed trie) | O(k) prefix lookup where k is the query length; memory-efficient over all caption tokens |
+| **Autocomplete** | Patricia tree (compressed trie) | O(k) prefix lookup where k is the query length |
 | **Rate limiting** | slowapi | Per-IP throttling with configurable limits per endpoint |
-| **Stopwords** | NLTK English stopwords | Filters noise words from BM25 and autocomplete |
+| **Stopwords** | NLTK English stopwords | Filters noise words from autocomplete and suggestions |
 | **Configuration** | pydantic-settings | Type-safe settings from environment variables |
 | **Containerization** | Docker + docker-compose | Reproducible deployment |
 | **Dataset** | Flickr30k (31,783 images, 5 captions each) | Standard IR benchmark with diverse real-world photography |
@@ -212,7 +209,7 @@ Top-K visually similar images
 ```bash
 # 1. Clone and create virtual environment
 git clone <repo-url>
-cd TK
+cd tebei
 python3 -m venv env
 source env/bin/activate        # Windows: env\Scripts\activate
 
@@ -259,9 +256,9 @@ docker-compose up -d
 | Variable | Default | Description |
 |---|---|---|
 | `APP_NAME` | `Text-Image Search Engine` | Application name |
-| `DATA_DIR` | `data/raw` | Root directory for raw dataset |
+| `IMAGES_DIR` | `data/raw/Images` | Directory with the photos |
+| `CAPTIONS_FILE` | `data/raw/captions.txt` | Caption file |
 | `INDEX_DIR` | `data/index` | Directory for FAISS index and metadata |
-| `TOP_K` | `10` | Default number of results returned |
 | `MAX_UPLOAD_SIZE` | `5242880` | Maximum upload size in bytes (5 MB) |
 | `GEMINI_API_KEY` | *(empty)* | Gemini API key for LLM query expansion |
 
@@ -274,7 +271,8 @@ tebei/
 ├── app/
 │   ├── main.py                  # FastAPI app entry point; model preloading; rate limiter
 │   ├── core/
-│   │   └── config.py            # Pydantic settings (env vars → typed Python)
+│   │   ├── config.py            # Pydantic settings (env vars → typed Python)
+│   │   └── rate_limit.py        # Shared per-IP rate limiter
 │   ├── models/
 │   │   └── schemas.py           # Pydantic request/response schemas
 │   ├── api/routes/
@@ -297,21 +295,25 @@ tebei/
 │   └── tebei-logo.png
 ├── scripts/
 │   └── build_index.py           # Encodes all Flickr30k images with CLIP;
-│                                #   writes FAISS index + image_ids.json + image_matrix.npy
+│                                #   writes the FAISS index + image_ids.json
+├── evaluation/                  # Search quality evaluation, see docs/evaluation.md
 ├── docs/
+│   ├── evaluation.md
 │   ├── text-search-pipeline.svg
 │   └── image-search-pipeline.svg
 ├── tests/
-│   ├── conftest.py              # Pytest fixtures (TestClient, mock services)
-│   └── test_search.py           # Integration tests for search and upload endpoints
+│   ├── conftest.py              # Small temporary dataset and stand-in models
+│   ├── test_build_index.py
+│   ├── test_config_and_expansion.py
+│   ├── test_search.py
+│   └── test_upload.py
 ├── data/
 │   ├── raw/                     # Dataset files (gitignored)
 │   │   ├── Images/              # ~31k .jpg files
 │   │   └── captions.txt         # CSV: image_name, comment (5 rows per image)
 │   └── index/                   # Built by build_index.py (gitignored)
 │       ├── image_index.faiss    # FAISS IndexFlatIP (512-dim, ~31k vectors)
-│       ├── image_ids.json       # Ordered list of image filenames
-│       └── image_matrix.npy     # Raw float32 matrix for Rocchio negative feedback
+│       └── image_ids.json       # Ordered list of image filenames
 ├── .env.example                 # Environment variable template
 ├── Dockerfile
 ├── docker-compose.yml
@@ -366,7 +368,7 @@ Search for visually similar images by uploading a query image.
 | Field | Type | Description |
 |---|---|---|
 | `image` | file | Query image (JPG, PNG, WEBP, JPE, JFIF) |
-| `top_k` | int | Number of results (default: 12) |
+| `top_k` | int | Number of results, 1 to 100 (default: 12) |
 
 **Response:** same schema as `/api/search/text`
 
@@ -389,7 +391,7 @@ Returns a curated list of popular search terms derived from caption frequency.
 
 Returns autocomplete completions for the given prefix using the Patricia tree.
 
-**Query params:** `q` — prefix string (minimum 2 characters)
+**Query params:** `q` — prefix string (minimum 1 character)
 
 **Response**:
 ```json
@@ -400,7 +402,7 @@ Returns autocomplete completions for the given prefix using the Patricia tree.
 
 ### `POST /api/upload/image`
 
-Upload a new image with a caption. The image is encoded with CLIP and inserted into the live FAISS index immediately.
+Upload a new image with a caption. The image is encoded with CLIP and searchable by content and caption immediately. A blank caption or an unreadable image returns 400.
 
 **Request body** (`multipart/form-data`):
 | Field | Type | Description |
@@ -441,9 +443,10 @@ Auto-generated Swagger UI (provided by FastAPI). Available at `/docs`.
 
 ```bash
 make test
-# or
-pytest tests/ -v
 ```
+
+The tests use a small temporary dataset and stand-in models, so they need neither
+Flickr30k nor model downloads. They check behavior, not search quality.
 
 ### Linting
 
@@ -452,7 +455,7 @@ The project uses [ruff](https://docs.astral.sh/ruff/) for fast Python linting.
 ```bash
 make lint
 # or
-ruff check app/ tests/
+ruff check app/ evaluation/ scripts/ tests/
 ```
 
 ### Makefile Commands
@@ -462,7 +465,7 @@ make install      # Create venv and install dependencies
 make run          # Start dev server with hot-reload on :8000
 make test         # Run pytest
 make lint         # Run ruff linter
-make build-index  # Trigger index rebuild via API (server must be running)
+make build-index  # Encode the photos and build the FAISS index
 ```
 
 ---
@@ -471,24 +474,24 @@ make build-index  # Trigger index rebuild via API (server must be running)
 
 **Single CLIP model for text and images.** CLIP's key property is that it maps both modalities into the same embedding space. Using one `clip-ViT-B-32` model for all encoding halves GPU/CPU memory usage compared to running separate models (~600 MB vs ~1.2 GB).
 
-**IndexFlatIP over HNSW.** FAISS `IndexFlatIP` performs exact inner-product search. Because all embeddings are L2-normalized before insertion, inner product equals cosine similarity. For a corpus of ~31k vectors (a manageable size), exact search is fast enough that approximate methods like HNSW provide no meaningful latency benefit, while exact search guarantees 100% recall.
+**IndexFlatIP over HNSW.** FAISS `IndexFlatIP` performs exact inner-product search. Because all embeddings are L2-normalized before insertion, inner product equals cosine similarity. For a corpus of ~31k vectors (a manageable size), exact search guarantees 100% recall and keeps the scores readable as similarities. An index built by an older version is refused at startup and must be rebuilt.
 
-**Negative feedback in Rocchio.** Standard Rocchio uses only positive pseudo-relevance feedback. Adding negative feedback (`GAMMA × mean(bottom-K vectors)`) pushes the refined query vector away from visually dissimilar images, which visibly improves retrieval precision on ambiguous queries.
+**Negative feedback in Rocchio.** Standard Rocchio uses only positive pseudo-relevance feedback. Adding negative feedback (`GAMMA × mean(bottom-K vectors)`) pushes the refined query vector away from visually dissimilar images. Its effect on search quality has not been measured yet.
 
 **LRU cache on Gemini calls.** Since LLM expansion is the slowest step (~1–2 s), the same query string always produces the same prompt and near-identical output. Caching with `lru_cache(maxsize=256)` eliminates redundant API calls for repeated or popular queries.
 
-**Cross-encoder fallback.** If the top cross-encoder score falls below 0.1 (sigmoid-transformed), it means all `(query, caption)` pairs are weak matches. In this case the system returns the RRF-fused ranking instead, which degrades more gracefully than a poor reranked list.
+**Cross-encoder fallback.** If the top cross-encoder score falls below 0.1 (sigmoid-transformed), all candidates are weak matches, so the system returns the RRF-fused ranking instead.
 
-**Patricia tree for autocomplete.** A compressed trie stores only the branching nodes, reducing memory compared to a full trie. Prefix lookup is O(k) where k is the query length, independent of the corpus size — important when indexing hundreds of thousands of unique caption tokens.
+**Patricia tree for autocomplete.** A compressed trie stores only the branching nodes, reducing memory compared to a full trie. Prefix lookup is O(k) where k is the query length, independent of the corpus size.
 
 ---
 
 ## Known Limitations
 
-- **Caption dependency.** The cross-encoder scores `(query, caption)` text pairs. Images with short or missing captions may rank lower regardless of visual relevance. Query expansion and CLIP semantic search partially compensate, but caption quality is a hard constraint.
-- **LLM availability.** Query expansion depends on the Gemini API. If the API is unreachable or the key is missing, the system silently falls back to PRF-only CLIP search. Results are still reasonable but less precise for abstract queries.
-- **English-only CLIP.** The underlying CLIP model was trained primarily on English text. Translation is applied before encoding, but translation errors can propagate to retrieval quality.
-- **In-process BM25.** `rank-bm25` runs in memory and tokenizes on whitespace. A production system would benefit from proper stemming, an inverted index on disk, and support for phrase queries.
+- **Caption dependency.** The cross-encoder only reads captions. Images with short or missing captions may rank lower regardless of visual relevance. Query expansion and CLIP semantic search partially compensate, but caption quality is a hard constraint.
+- **LLM availability.** Query expansion depends on the Gemini API. If the API is unreachable or the key is missing, search continues without expansion. Failed calls are logged as warnings.
+- **English-only CLIP.** The underlying CLIP model was trained primarily on English text. Translation is applied before encoding, but translation errors can propagate to retrieval quality. If translation fails, the original query is searched and a warning is logged.
+- **In-process BM25.** `rank-bm25` runs in memory and is rebuilt after every upload. A production system would benefit from proper stemming, an inverted index on disk, and support for phrase queries.
 - **Index rebuild required.** Switching the FAISS index type or changing the dataset requires re-running `build_index.py`. The upload endpoint supports incremental insertion for new images only.
 
 

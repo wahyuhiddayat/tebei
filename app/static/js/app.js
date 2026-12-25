@@ -22,6 +22,12 @@ const spinner       = document.getElementById("spinner");
 const loadMoreWrap  = document.getElementById("load-more-wrap");
 const loadMoreBtn   = document.getElementById("load-more-btn");
 
+// Captions come from uploads, so they must never reach innerHTML unescaped.
+function escapeHtml(text) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(text).replace(/[&<>"']/g, (char) => entities[char]);
+}
+
 const PAGE_SIZE = 12;
 let allResults = [];
 let displayedCount = 0;
@@ -61,9 +67,9 @@ function renderCard({ image_id, image_url, score, caption }, index = 0) {
   card.style.animationDelay = `${index * 35}ms`;
   card.innerHTML = `
     <div class="card-img-wrap">
-      <img src="${image_url}" alt="" loading="lazy" />
+      <img src="${escapeHtml(image_url)}" alt="" loading="lazy" />
       <div class="card-overlay">
-        <p class="card-caption">${caption || ""}</p>
+        <p class="card-caption">${escapeHtml(caption || "")}</p>
       </div>
       <span class="card-badge">${pct}%</span>
     </div>`;
@@ -123,7 +129,7 @@ function showRelated(results, query) {
   if (!sorted.length) return;
 
   relatedChips.innerHTML = sorted
-    .map(([w]) => `<button class="related-chip">${w}</button>`)
+    .map(([w]) => `<button class="related-chip">${escapeHtml(w)}</button>`)
     .join("");
   relatedEl.classList.remove("hidden");
 
@@ -290,7 +296,7 @@ fetch("/api/search/suggestions")
   .then((r) => r.json())
   .then((data) => {
     suggestionsEl.innerHTML = data.suggestions
-      .map((s) => `<button class="suggestion-chip">${s}</button>`)
+      .map((s) => `<button class="suggestion-chip">${escapeHtml(s)}</button>`)
       .join("");
     suggestionsEl.querySelectorAll(".suggestion-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -333,7 +339,7 @@ textQueryEl.addEventListener("input", () => {
       const data = await res.json();
       if (!data.results.length) { closeAutocomplete(); return; }
       acList.innerHTML = data.results
-        .map((t) => `<div class="autocomplete-item">${t}</div>`)
+        .map((t) => `<div class="autocomplete-item">${escapeHtml(t)}</div>`)
         .join("");
       acList.classList.remove("hidden");
       acIndex = -1;

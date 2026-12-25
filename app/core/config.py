@@ -1,5 +1,7 @@
 from pydantic_settings import BaseSettings
 
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".webp")
+
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables or a .env file.

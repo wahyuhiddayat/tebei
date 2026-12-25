@@ -1,5 +1,6 @@
+import threading
+
 import numpy as np
-from sentence_transformers import CrossEncoder
 
 MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
@@ -14,12 +15,17 @@ class Reranker:
 
     def __init__(self):
         self._model = None
+        # Requests run in several threads, and the tokenizer cannot be shared.
+        self._lock = threading.RLock()
 
-    def _load(self):
-        """Lazy-load the cross-encoder model on first use."""
-        if self._model is not None:
-            return
-        self._model = CrossEncoder(MODEL_NAME)
+    def load(self):
+        """Load the cross-encoder model unless it is already in memory."""
+        with self._lock:
+            if self._model is not None:
+                return
+            from sentence_transformers import CrossEncoder
+
+            self._model = CrossEncoder(MODEL_NAME)
 
     def rerank(
         self,
@@ -30,20 +36,21 @@ class Reranker:
     ) -> list[tuple[str, float]]:
         """Re-score and reorder candidates using cross-encoder inference.
 
-        Each candidate is paired with its primary caption as a
-        (query, caption) input to the cross-encoder. The model scores all
+        Each candidate is paired with all of its captions, joined into one
+        passage, as input to the cross-encoder. The model scores all
         pairs in a single batch, applies a sigmoid, and returns the top-k
         results sorted by descending score.
         """
-        self._load()
+        self.load()
         if not candidates:
             return []
 
         pairs = [
-            (query, captions.get(img_id, [""])[0])
+            (query, " ".join(captions.get(img_id, [])))
             for img_id, _ in candidates
         ]
-        scores = self._model.predict(pairs)
+        with self._lock:
+            scores = self._model.predict(pairs)
         scores = 1 / (1 + np.exp(-scores))
         reranked = sorted(
             zip([img_id for img_id, _ in candidates], scores),

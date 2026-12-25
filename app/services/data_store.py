@@ -1,6 +1,8 @@
 import csv
 import logging
 import os
+import re
+import threading
 from collections import Counter
 
 import nltk
@@ -13,6 +15,11 @@ nltk.download("stopwords", quiet=True)
 STOP_WORDS = set(stopwords.words("english"))
 
 logger = logging.getLogger(__name__)
+
+
+def _tokenize(text: str) -> list[str]:
+    """Split text into lowercase words without punctuation."""
+    return re.findall(r"\w+", text.lower())
 
 
 class PatriciaNode:
@@ -124,8 +131,9 @@ class DataStore:
     def __init__(self):
         self.image_ids: list[str] = []
         self.captions: dict[str, list[str]] = {}
-        self.bm25: BM25Okapi | None = None
-        self._bm25_ids: list[str] = []
+        # The index and its ids are replaced together, so a search never mixes versions.
+        self._bm25: tuple[BM25Okapi, list[str]] | None = None
+        self._write_lock = threading.Lock()
         self.suggestions: list[str] = []
         self._trie = PatriciaTrie()
         self.load()
@@ -161,14 +169,10 @@ class DataStore:
 
     def _build_bm25(self):
         """Build a BM25 Okapi index over concatenated captions for lexical search."""
-        docs = []
-        self._bm25_ids = []
-        for img_id in self.image_ids:
-            text = " ".join(self.captions.get(img_id, []))
-            docs.append(text.lower().split())
-            self._bm25_ids.append(img_id)
-        if docs:
-            self.bm25 = BM25Okapi(docs)
+        image_ids = list(self.image_ids)
+        docs = [_tokenize(" ".join(self.captions[img_id])) for img_id in image_ids]
+        if any(docs):
+            self._bm25 = (BM25Okapi(docs), image_ids)
             logger.info("BM25 index built: %d documents", len(docs))
 
     def search_bm25(self, query: str, top_k: int = 12) -> list[tuple[str, float]]:
@@ -176,12 +180,13 @@ class DataStore:
 
         Documents with a score of zero are excluded from the results.
         """
-        if self.bm25 is None:
+        if self._bm25 is None:
             return []
-        scores = self.bm25.get_scores(query.lower().split())
+        bm25, image_ids = self._bm25
+        scores = bm25.get_scores(_tokenize(query))
         top_indices = scores.argsort()[::-1][:top_k]
         return [
-            (self._bm25_ids[i], float(scores[i]))
+            (image_ids[i], float(scores[i]))
             for i in top_indices
             if scores[i] > 0
         ]
@@ -232,26 +237,31 @@ class DataStore:
     def add_image(self, image_id: str, caption: str):
         """Register a new image and append its caption to captions.txt.
 
-        Updates the in-memory caption map so the image is immediately
-        searchable via BM25 and the cross-encoder without a full reload.
-        A newline is written before the new row if the file does not already
-        end with one, to prevent the row from merging with the last line.
+        Rebuilds the BM25 index, because it cannot be extended, so the image is
+        immediately searchable by caption. A newline is written before the new
+        row if the file does not already end with one, to prevent the row from
+        merging with the last line.
         """
-        if image_id not in self.captions:
-            self.captions[image_id] = []
-            self.image_ids.append(image_id)
-        self.captions[image_id].append(caption)
+        with self._write_lock:
+            self.captions[image_id] = [*self.captions.get(image_id, []), caption]
+            if image_id not in self.image_ids:
+                self.image_ids.append(image_id)
+            self._build_bm25()
+            self._append_to_captions_file(image_id, caption)
 
+    def _append_to_captions_file(self, image_id: str, caption: str):
+        """Add one caption row to the end of captions.txt."""
+        needs_newline = False
         if os.path.exists(settings.CAPTIONS_FILE):
             with open(settings.CAPTIONS_FILE, "rb") as f:
                 f.seek(0, 2)
                 if f.tell() > 0:
                     f.seek(-1, 2)
-                    if f.read(1) != b"\n":
-                        with open(settings.CAPTIONS_FILE, "a", encoding="utf-8") as nf:
-                            nf.write("\n")
+                    needs_newline = f.read(1) != b"\n"
 
         with open(settings.CAPTIONS_FILE, "a", newline="", encoding="utf-8") as f:
+            if needs_newline:
+                f.write("\n")
             csv.writer(f).writerow([image_id, caption])
 
 

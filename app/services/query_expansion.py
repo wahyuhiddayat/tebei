@@ -1,10 +1,13 @@
+import logging
 from functools import lru_cache
 
-import requests
 import numpy as np
+import requests
 
 from app.core.config import settings
 from app.services.clip_service import clip_service
+
+logger = logging.getLogger(__name__)
 
 # Rocchio feedback weights
 ALPHA = 1.0       # weight for the original query vector
@@ -16,7 +19,7 @@ K_NEGATIVE = 10   # number of bottom results used as negative examples
 GEMINI_MODEL = "gemini-2.5-flash"
 GEMINI_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}"
-    f":generateContent?key={{}}"
+    ":generateContent"
 )
 PROMPT_TEMPLATE = (
     'For the query "{query}", write 3 photo descriptions, one per line.\n'
@@ -25,12 +28,8 @@ PROMPT_TEMPLATE = (
 )
 
 
-def _rocchio_refine(
-    query_emb: np.ndarray,
-    positive_indices: list[int],
-    negative_indices: list[int],
-) -> np.ndarray:
-    """Apply the Rocchio algorithm to refine a query embedding.
+def _rocchio_refine(query_emb: np.ndarray) -> np.ndarray:
+    """Move a query embedding towards its best matches and away from its worst.
 
     Formula:
         refined = ALPHA * q + BETA * mean(positive) - GAMMA * mean(negative)
@@ -38,39 +37,12 @@ def _rocchio_refine(
     The result is L2-normalised so it remains compatible with the
     inner-product similarity used by ``IndexFlatIP``.
     """
-    pos_vecs = clip_service.get_vectors(positive_indices)
-    pos_centroid = np.mean(pos_vecs, axis=0, keepdims=True)
-
-    refined = ALPHA * query_emb + BETA * pos_centroid
-
-    if negative_indices:
-        neg_vecs = clip_service.get_vectors(negative_indices)
-        neg_centroid = np.mean(neg_vecs, axis=0, keepdims=True)
-        refined = refined - GAMMA * neg_centroid
-
+    positive, negative = clip_service.feedback_centroids(query_emb, K_FEEDBACK, K_NEGATIVE)
+    refined = ALPHA * query_emb + BETA * positive - GAMMA * negative
     norm = np.linalg.norm(refined)
     if norm > 0:
         refined = refined / norm
     return refined.astype(np.float32)
-
-
-def _get_feedback(emb: np.ndarray) -> tuple[list[int], list[int]]:
-    """Return positive and negative pseudo-relevant document indices.
-
-    Positive indices are the top-K most similar vectors found via FAISS search.
-    Negative indices are the top-K most dissimilar vectors found via brute-force
-    dot product over the raw embedding matrix.
-    """
-    n_total = clip_service._index.ntotal
-    k_pos = min(K_FEEDBACK, n_total)
-    k_neg = min(K_NEGATIVE, n_total)
-
-    emb_f32 = emb.astype(np.float32)
-    _, pos_indices = clip_service._index.search(emb_f32, k_pos)
-    positive = [int(i) for i in pos_indices[0] if i >= 0]
-    negative = clip_service.search_negative(emb_f32, k_neg)
-
-    return positive, negative
 
 
 @lru_cache(maxsize=256)
@@ -78,14 +50,12 @@ def _call_gemini(query: str) -> tuple[str, ...]:
     """Call the Gemini API to generate visual photo descriptions for a query.
 
     Results are cached by query string to avoid redundant API calls for
-    repeated or popular searches. Returns an empty tuple when the API key is
-    missing or the request fails, so callers can fall back gracefully.
-    """
-    api_key = settings.GEMINI_API_KEY
-    if not api_key:
-        return ()
+    repeated or popular searches. Failures raise, so they are never cached.
 
-    url = GEMINI_URL.format(api_key)
+    Raises:
+        requests.RequestException: if the request fails.
+        KeyError, IndexError: if the response has no text.
+    """
     payload = {
         "contents": [{"parts": [{"text": PROMPT_TEMPLATE.format(query=query)}]}],
         "generationConfig": {
@@ -94,15 +64,28 @@ def _call_gemini(query: str) -> tuple[str, ...]:
             "thinkingConfig": {"thinkingBudget": 0},
         },
     }
+    # The key goes in a header because errors and logs often contain the URL.
+    resp = requests.post(
+        GEMINI_URL,
+        json=payload,
+        headers={"x-goog-api-key": settings.GEMINI_API_KEY},
+        timeout=10,
+    )
+    resp.raise_for_status()
+    text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+    lines = [line.strip() for line in text.strip().split("\n") if line.strip()]
+    return tuple(lines[:3])
 
+
+def _describe_query(query: str) -> list[str]:
+    """Return LLM descriptions for a query, or none when Gemini is unavailable."""
+    if not settings.GEMINI_API_KEY:
+        return []
     try:
-        resp = requests.post(url, json=payload, timeout=10)
-        resp.raise_for_status()
-        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        lines = [line.strip() for line in text.strip().split("\n") if line.strip()]
-        return tuple(lines[:3])
-    except Exception:
-        return ()
+        return list(_call_gemini(query))
+    except Exception as error:
+        logger.warning("Gemini query expansion failed, continuing without it: %s", error)
+        return []
 
 
 def _encode_with_llm(query: str) -> tuple[np.ndarray, list[str]]:
@@ -113,7 +96,7 @@ def _encode_with_llm(query: str) -> tuple[np.ndarray, list[str]]:
     their L2-normalised average as a single query vector. Falls back to
     encoding the raw query alone when Gemini is unavailable.
     """
-    descriptions = list(_call_gemini(query))
+    descriptions = _describe_query(query)
     if not descriptions:
         return clip_service.encode_text(query), descriptions
 
@@ -129,18 +112,12 @@ def expand_image_query(image_bytes: bytes, top_k: int = 12) -> list[tuple[str, f
 
     Encodes the query image with CLIP, refines the embedding using Rocchio
     PRF, then returns the top-k most similar images from the FAISS index.
-    Falls back to a plain embedding search when feedback data is unavailable.
     """
     emb = clip_service.encode_image(image_bytes)
     if not clip_service.is_ready():
         return []
 
-    positive, negative = _get_feedback(emb)
-    if not positive:
-        return clip_service.search_by_embedding(emb, top_k)
-
-    refined = _rocchio_refine(emb, positive, negative)
-    return clip_service.search_by_embedding(refined, top_k)
+    return clip_service.search_by_embedding(_rocchio_refine(emb), top_k)
 
 
 def expand_with_llm(query: str, top_k: int = 12) -> tuple[list[tuple[str, float]], list[str]]:
@@ -158,9 +135,4 @@ def expand_with_llm(query: str, top_k: int = 12) -> tuple[list[tuple[str, float]
     if not clip_service.is_ready():
         return [], descriptions
 
-    positive, negative = _get_feedback(avg_emb)
-    if not positive:
-        return clip_service.search_by_embedding(avg_emb, top_k), descriptions
-
-    refined = _rocchio_refine(avg_emb, positive, negative)
-    return clip_service.search_by_embedding(refined, top_k), descriptions
+    return clip_service.search_by_embedding(_rocchio_refine(avg_emb), top_k), descriptions
