@@ -17,15 +17,18 @@ document.querySelectorAll(".tab").forEach((tab) => {
 const resultsEl    = document.getElementById("results");
 const resultsTitle = document.getElementById("results-title");
 const pile         = document.getElementById("pile");
+const album        = document.getElementById("album");
 const filmRolls    = document.getElementById("film-rolls");
 const examplesEl   = document.getElementById("examples");
 
 // Grows with every search and tab change, so that a late response can be told apart.
 let searchTurn = 0;
+let foundPhotos = [];
+let foundQuery = "";
 
-// Centre, width and tilt of every photo on a 1280 by 900 sheet, in rank order.
+// Centre, width and tilt of the best photos on a 1280 by 900 sheet, in rank order.
 // The spots are fixed by hand because a random pile would hide ranks and captions.
-const FIRST_SHEET = [
+const PILE_SPOTS = [
   { kind: "print",  x: 560,  y: 215, w: 430, tilt: -4, tape: "butter", lead: true },
   { kind: "glossy", x: 968,  y: 150, w: 370, tilt: 5,  stamp: true },
   { kind: "print",  x: 192,  y: 268, w: 300, tilt: -9, ink: "black" },
@@ -37,21 +40,10 @@ const FIRST_SHEET = [
   { kind: "glossy", x: 770,  y: 830, w: 340, tilt: 4,  stamp: true },
   { kind: "print",  x: 1090, y: 790, w: 300, tilt: -6 },
 ];
-const LATER_SHEET = [
-  { kind: "print",  x: 185,  y: 130, w: 340, tilt: 5 },
-  { kind: "print",  x: 555,  y: 200, w: 370, tilt: -4, ink: "black", tape: "green" },
-  { kind: "glossy", x: 945,  y: 210, w: 390, tilt: -7, stamp: true },
-  { kind: "film",   x: 340,  y: 480, w: 640, tilt: -5, frames: 3, across: true },
-  { kind: "print",  x: 1125, y: 420, w: 290, tilt: 8 },
-  { kind: "print",  x: 835,  y: 500, w: 340, tilt: 4,  tape: "butter" },
-  { kind: "print",  x: 180,  y: 690, w: 310, tilt: -7 },
-  { kind: "glossy", x: 535,  y: 715, w: 350, tilt: 6 },
-  { kind: "glossy", x: 825,  y: 795, w: 340, tilt: -3, stamp: true },
-  { kind: "print",  x: 1110, y: 735, w: 310, tilt: -8, ink: "black" },
-];
-const MIRRORED_SHEET = LATER_SHEET.map((spot) => ({ ...spot, x: 1280 - spot.x, tilt: -spot.tilt }));
-const SHEETS = [FIRST_SHEET, LATER_SHEET, MIRRORED_SHEET];
 const WORD_SLIP_SPOT = { x: 690, y: 655, w: 250, tilt: -3 };
+const ALBUM_PRINT = { kind: "print" };
+// The same condition as the narrow layout in style.css.
+const narrowScreen = window.matchMedia("(max-width: 900px), (orientation: portrait)");
 
 // Pocket cameras print the day in the corner. Flickr30k has no dates, so this is today.
 const today = new Date();
@@ -85,6 +77,7 @@ function clearResults() {
   filmRolls.classList.remove("hidden");
   examplesEl.classList.remove("hidden");
   pile.innerHTML = "";
+  album.innerHTML = "";
   noteTexts.forEach((text, note) => {
     note.textContent = text;
     note.className = "note";
@@ -109,8 +102,10 @@ function placeOnPile(element, spot, layer) {
 }
 
 // Portrait photos get a narrower and taller print, so that heads are not cut off.
+// Only the album has room for photos of any shape.
 function fitToPhoto(element, img) {
-  const ratio = Math.min(1.6, Math.max(0.8, img.naturalWidth / img.naturalHeight));
+  const shape = img.naturalWidth / img.naturalHeight;
+  const ratio = element.closest(".album") ? shape : Math.min(1.6, Math.max(0.8, shape));
   element.style.setProperty("--ratio", ratio);
   element.style.setProperty("--fit", Math.sqrt(ratio / 1.5));
 }
@@ -130,9 +125,9 @@ function renderPhoto(photo, number, spot) {
   return element;
 }
 
-function renderFilm(photos, firstNumber, spot) {
+function renderFilm(photos, firstNumber) {
   const film = document.createElement("div");
-  film.className = `film ${spot.across ? "across" : ""}`;
+  film.className = "film";
   photos.forEach((photo, index) => {
     const caption = tidyCaption(photo.caption);
     const number = firstNumber + index;
@@ -148,33 +143,54 @@ function renderFilm(photos, firstNumber, spot) {
 }
 
 // Photos higher on the sheet lie on top, which keeps the captions below them uncovered.
-function layerOf(spot, sheetIndex) {
-  const above = SHEETS[sheetIndex].filter((other) => other.y < spot.y).length;
-  return (spot.lead ? 320 : 300) - sheetIndex * 20 - above;
+function layerOf(spot) {
+  const above = PILE_SPOTS.filter((other) => other.y < spot.y).length;
+  return (spot.lead ? 320 : 300) - above;
 }
 
-function renderPile(photos, query) {
-  pile.innerHTML = "";
+// Shows the best photos as a pile and returns how many it holds.
+function renderPile(photos) {
+  const sheet = document.createElement("div");
+  sheet.className = "pile-sheet";
   let shown = 0;
-  for (let sheetIndex = 0; sheetIndex < SHEETS.length && shown < photos.length; sheetIndex++) {
-    const page = document.createElement("div");
-    page.className = "pile-page";
-    SHEETS[sheetIndex].forEach((spot, turn) => {
-      const onSpot = photos.slice(shown, shown + (spot.frames || 1));
-      if (!onSpot.length) return;
-      const element = spot.kind === "film"
-        ? renderFilm(onSpot, shown + 1, spot)
-        : renderPhoto(onSpot[0], shown + 1, spot);
-      placeOnPile(element, spot, layerOf(spot, sheetIndex));
-      element.style.setProperty("--turn", turn);
-      page.appendChild(element);
-      shown += onSpot.length;
-    });
-    pile.appendChild(page);
-  }
-  const slip = renderWordSlip(photos, query);
-  if (slip) pile.firstChild.appendChild(placeOnPile(slip, WORD_SLIP_SPOT, 310));
+  PILE_SPOTS.forEach((spot, turn) => {
+    const onSpot = photos.slice(shown, shown + (spot.frames || 1));
+    if (!onSpot.length) return;
+    const element = spot.kind === "film"
+      ? renderFilm(onSpot, shown + 1)
+      : renderPhoto(onSpot[0], shown + 1, spot);
+    placeOnPile(element, spot, layerOf(spot));
+    element.style.setProperty("--turn", turn);
+    sheet.appendChild(element);
+    shown += onSpot.length;
+  });
+  const slip = renderWordSlip(photos);
+  if (slip) sheet.appendChild(placeOnPile(slip, WORD_SLIP_SPOT, 310));
+  pile.replaceChildren(sheet);
+  return shown;
 }
+
+// Deals the photos to the columns in turn, so that ranks read from left to right.
+function renderAlbum(photos, firstNumber) {
+  const columns = Array.from({ length: narrowScreen.matches ? 2 : 4 }, () => {
+    const column = document.createElement("div");
+    column.className = "album-column";
+    return column;
+  });
+  photos.forEach((photo, index) => {
+    columns[index % columns.length].appendChild(renderPhoto(photo, firstNumber + index, ALBUM_PRINT));
+  });
+  album.replaceChildren(...columns);
+}
+
+function renderPhotos() {
+  const inPile = renderPile(foundPhotos);
+  renderAlbum(foundPhotos.slice(inPile), inPile + 1);
+}
+
+narrowScreen.addEventListener("change", () => {
+  if (!resultsEl.classList.contains("hidden")) renderPhotos();
+});
 
 function showResults(found, title, elapsed) {
   if (found.results.length === 0) {
@@ -188,7 +204,9 @@ function showResults(found, title, elapsed) {
   resultsTitle.textContent = title;
   // The search box already shows the words of a text search.
   resultsTitle.classList.toggle("visually-hidden", title === found.query);
-  renderPile(found.results, found.query);
+  foundPhotos = found.results;
+  foundQuery = found.query;
+  renderPhotos();
   setNote(`${found.results.length} photos in ${(elapsed / 1000).toFixed(1)} s, 1 is the best match`);
 }
 
@@ -204,8 +222,8 @@ const STOP = new Set([
   "looking","appears","next","another",
 ]);
 
-function renderWordSlip(photos, query) {
-  const queryWords = new Set(query.toLowerCase().split(/\s+/));
+function renderWordSlip(photos) {
+  const queryWords = new Set(foundQuery.toLowerCase().split(/\s+/));
   const counts = {};
   for (const { caption } of photos) {
     const words = new Set((caption || "").toLowerCase().replace(/[.,!?;:'"()]/g, "").split(/\s+/));

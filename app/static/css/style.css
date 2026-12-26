@@ -134,25 +134,6 @@ button { cursor: pointer; border: none; background: none; text-align: left; }
 
 .film-rolls .film-frame::after { content: counter(film-frame) "   tebei 36"; }
 
-.film.across { flex-direction: row; padding: calc(var(--u) * 32) calc(var(--u) * 14); }
-
-.film.across::before, .film.across::after {
-  inset: calc(var(--u) * 8) 0 auto;
-  width: auto;
-  height: calc(var(--u) * 11);
-  background: repeating-linear-gradient(90deg, transparent 0 var(--hole), var(--table) var(--hole) calc(var(--hole) * 2), transparent calc(var(--hole) * 2) calc(var(--hole) * 3));
-}
-
-.film.across::after { inset: auto 0 calc(var(--u) * 8); }
-
-.film.across .film-frame::after {
-  top: auto;
-  right: auto;
-  bottom: calc(var(--u) * -13);
-  left: 4px;
-  writing-mode: horizontal-tb;
-}
-
 /* Prints have a white border to write on, and glossies are bare photos. */
 .print, .glossy {
   display: block;
@@ -187,7 +168,7 @@ button { cursor: pointer; border: none; background: none; text-align: left; }
 .handwriting { font-family: 'Reenie Beanie', cursive; color: var(--pen); overflow-wrap: anywhere; }
 .handwriting.black { color: #23211f; }
 
-.print > span.handwriting {
+.example > .handwriting {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -198,7 +179,7 @@ button { cursor: pointer; border: none; background: none; text-align: left; }
   transform: rotate(-1.5deg);
 }
 
-.print > span.handwriting.left { justify-content: flex-start; }
+.example > .handwriting.left { justify-content: flex-start; }
 
 .tape {
   position: absolute;
@@ -244,7 +225,8 @@ button { cursor: pointer; border: none; background: none; text-align: left; }
 
 /* A photo that is touched comes out of the pile. */
 .example:hover, .example:focus-visible,
-.pile-item:hover, .pile-item:focus-visible, .pile-item:focus-within {
+.pile-item:hover, .pile-item:focus-visible, .pile-item:focus-within,
+.album .print:hover, .album .print:focus-visible {
   z-index: 400;
   transform: rotate(calc(var(--tilt) * 0.3)) scale(1.04);
 }
@@ -394,7 +376,7 @@ h2 { font-size: 28px; line-height: 36px; }
 .results h2 { padding: 0 24px 16px; text-align: center; }
 
 .pile { container-type: inline-size; }
-.pile-page { --u: calc(100cqw / 1280); position: relative; height: calc(var(--u) * 860); }
+.pile-sheet { --u: calc(100cqw / 1280); position: relative; height: calc(var(--u) * 970); }
 
 .pile-item {
   position: absolute;
@@ -407,17 +389,35 @@ h2 { font-size: 28px; line-height: 36px; }
 
 .pile-item.film { width: calc(var(--w) * var(--u)); }
 
-.pile-item.print > .handwriting {
+.pile-item.print > .handwriting, .album .handwriting {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   height: 1.72em;
+  overflow-wrap: break-word;
   margin: calc(var(--u) * 4) 0 calc(var(--u) * 12);
   font-size: calc(var(--u) * 31);
   line-height: 0.9;
   text-align: left;
 }
+
+/* The rest lies in an album, where photos are whole and nothing covers them. */
+.album {
+  --u: 1px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.album-column { display: flex; flex: 1; flex-direction: column; gap: 28px; min-width: 0; }
+.album .print { position: relative; width: 100%; --tilt: -0.8deg; }
+.album .print:nth-child(even) { --tilt: 1deg; }
+.album .print:nth-child(3n) { --tilt: 0.4deg; }
+.album .handwriting { font-size: 28px; }
 
 .rank {
   display: inline-block;
@@ -486,7 +486,7 @@ h2 { font-size: 28px; line-height: 36px; }
   .site-header { top: 12px; left: 12px; gap: 24px; padding: 0 20px; }
   .tabs { gap: 16px; }
 
-  .film-rolls, .examples, .pile-page { --u: min(100vw / 430, 1.5px); }
+  .film-rolls, .examples, .pile-sheet { --u: min(100vw / 430, 1.5px); }
 
   .film-rolls, .examples { overflow: visible; }
   .film-rolls { position: relative; height: calc(var(--u) * 176 + 72px); padding-top: 72px; }
@@ -497,7 +497,7 @@ h2 { font-size: 28px; line-height: 36px; }
   .film-left .film-frame::after { inset: auto auto calc(var(--u) * -13) 4px; writing-mode: horizontal-tb; }
   .film-right { display: none; }
 
-  .examples, .pile-page {
+  .examples, .pile-sheet {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -510,21 +510,25 @@ h2 { font-size: 28px; line-height: 36px; }
 
   .examples { padding: 8px 0 176px; }
   .example { position: relative; inset: auto; width: calc(var(--w) * 0.8 * var(--u)); }
-  .example > span.handwriting { font-size: calc(var(--u) * var(--ink-size) * 0.85); }
+  .example > .handwriting { font-size: calc(var(--u) * var(--ink-size) * 0.85); }
 
   .form-panel { padding-top: 24px; }
   h1 { font-size: 30px; line-height: 34px; }
   h2 { font-size: 24px; line-height: 30px; }
 
   .results { padding-top: 76px; }
-  .pile-page { margin-bottom: calc(var(--u) * 14); }
+  .pile-sheet { margin-bottom: calc(var(--u) * 14); }
   .pile-item { position: relative; inset: auto; translate: none; width: calc(min(var(--w) * 0.78, 340) * var(--fit, 1) * var(--u)); }
   .pile-item:nth-child(3n + 2) { margin-right: calc(var(--u) * 48); }
   .pile-item:nth-child(3n) { margin-left: calc(var(--u) * 48); }
   .pile-item.lead { width: calc(var(--u) * 370); }
-  .pile-item.film { width: calc(var(--u) * 440); margin: 0 calc(var(--u) * -8); }
-  .pile-item.film:not(.across) { width: calc(var(--u) * 230); }
+  .pile-item.film { width: calc(var(--u) * 230); }
   .pile-item.word-slip { width: calc(var(--u) * 260); }
+
+  .album { --u: 0.7px; gap: 12px; padding: 16px 12px 0; }
+  .album-column { gap: 14px; }
+  .album .handwriting { font-size: 23px; }
+  .album .rank { min-width: 22px; height: 22px; padding: 0 5px; font-size: 18px; line-height: 22px; }
 
   .search-dock { bottom: 16px; padding: 12px 12px 12px 20px; border-radius: 24px; }
   .search-bar input { font-size: 20px; letter-spacing: 0; }
