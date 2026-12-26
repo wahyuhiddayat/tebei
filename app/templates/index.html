@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tebei: find a photo by describing it</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191a'/%3E%3Crect x='7' y='9' width='18' height='14' fill='none' stroke='%23f3f4f4' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1512'/%3E%3Crect x='7' y='6' width='18' height='20' rx='1.5' fill='%23fffdf7'/%3E%3Crect x='9.5' y='8.5' width='13' height='11' fill='%23ff8a45'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Reenie+Beanie&family=VT323&display=swap" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
@@ -21,110 +21,122 @@
   </header>
 
   <main>
+    <div id="film-rolls" class="film-rolls" aria-hidden="true">
+      <div class="film film-left">
+        <span class="film-frame"><img src="/images/3561130207.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/201314419.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/16639719.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/505004077.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/3928848343.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/3139238055.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/7325899094.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/202029988.jpg" alt="" /></span>
+      </div>
+      <div class="film film-right">
+        <span class="film-frame"><img src="/images/6218721441.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/5706094499.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/2626553824.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/5235384370.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/3070274658.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/3724946689.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/3466353172.jpg" alt="" /></span>
+        <span class="film-frame"><img src="/images/55473406.jpg" alt="" /></span>
+      </div>
+    </div>
+
     <!-- Text search -->
     <section id="panel-text" class="panel active">
-      <h1>Find a photo by describing it</h1>
-      <p class="intro">Write in English or Indonesian to search about 31,800 photos from Flickr30k</p>
-      <div class="search-wrap">
+      <h1 class="visually-hidden">Find a photo by describing it</h1>
+      <div id="examples" class="examples" role="group" aria-label="Example searches">
+        <button class="print example" style="--x: 556; --y: 30; --w: 372; --ratio: 1.4; --tilt: 2.5deg; --z: 8; --ink-size: 33" data-query="orang lompat bareng di pantai">
+          <span class="tape green"></span><span class="shot"><img src="/images/3621095412.jpg" alt="" /><span class="stamp"></span></span>
+          <span class="handwriting" lang="id">orang lompat bareng di pantai</span>
+        </button>
+        <button class="glossy example" style="--x: 300; --y: 92; --w: 276; --ratio: 1.45; --tilt: -6deg; --z: 6; --ink-size: 30" data-query="api unggun malam-malam" aria-label="api unggun malam-malam">
+          <span class="tape butter"></span><span class="shot"><img src="/images/69710411.jpg" alt="" /><span class="stamp"></span></span>
+        </button>
+        <button class="print example" style="--x: 338; --y: 300; --w: 216; --ratio: 1.03; --tilt: 4deg; --z: 7; --ink-size: 25" data-query="perempuan memotret di taman">
+          <span class="shot"><img src="/images/4810804391.jpg" alt="" /></span>
+          <span class="handwriting black" lang="id">perempuan memotret di taman</span>
+        </button>
+        <button class="glossy example" style="--x: 548; --y: 374; --w: 312; --ratio: 1.66; --tilt: -3deg; --z: 7; --ink-size: 30" data-query="rides at the carnival" aria-label="rides at the carnival">
+          <span class="shot"><img src="/images/4781019036.jpg" alt="" /><span class="camera-screen">100-0036<svg viewBox="0 0 24 10" width="24" height="10" aria-hidden="true"><path d="M1 1h19v8H1zM20 3.5h3v3h-3M4 3.5v3M8 3.5v3M12 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></span>
+        </button>
+        <button class="print example" style="--x: 884; --y: 356; --w: 188; --ratio: 0.73; --tilt: 6deg; --z: 9; --ink-size: 32; --focus: 50% 20%" data-query="sunset swim">
+          <span class="tape butter"></span><span class="shot"><img src="/images/2843695880.jpg" alt="" /></span>
+          <span class="handwriting left" lang="en">sunset swim</span>
+        </button>
+        <button class="print example" style="--x: 8; --y: 520; --w: 254; --ratio: 1.31; --tilt: -5deg; --z: 9; --ink-size: 26" data-query="pasangan duduk di bukit">
+          <span class="shot"><img src="/images/263216826.jpg" alt="" /></span>
+          <span class="handwriting" lang="id">pasangan duduk di bukit</span>
+        </button>
+        <button class="print example" style="--x: 1026; --y: 540; --w: 240; --ratio: 1.35; --tilt: -7deg; --z: 9; --ink-size: 28" data-query="makan malam bareng">
+          <span class="tape green"></span><span class="shot"><img src="/images/2353995765.jpg" alt="" /></span>
+          <span class="handwriting black" lang="id">makan malam bareng</span>
+        </button>
+      </div>
+      <div class="search-dock">
+        <div id="autocomplete-list" class="autocomplete-list hidden"></div>
         <div class="search-bar">
           <input id="text-query" type="text" placeholder="Describe a photo" aria-label="Describe a photo" autocomplete="off" />
           <button id="text-btn" class="primary">Search</button>
         </div>
-        <div id="autocomplete-list" class="autocomplete-list hidden"></div>
-      </div>
-      <div id="examples" class="examples" aria-label="Example searches">
-        <button class="frame example" style="--ratio: 1.506" data-query="Anjing lari di pantai">
-          <img src="/images/3466353172.jpg" width="500" height="332" alt="" />
-          <span class="frame-caption" lang="id">Anjing lari di pantai</span>
-        </button>
-        <button class="frame example" style="--ratio: 1.333" data-query="A surfer riding a big wave">
-          <img src="/images/7325899094.jpg" width="500" height="375" alt="" />
-          <span class="frame-caption">A surfer riding a big wave</span>
-        </button>
-        <button class="frame example" style="--ratio: 1.502" data-query="Penjual buah di pasar">
-          <img src="/images/4985722941.jpg" width="500" height="333" alt="" />
-          <span class="frame-caption" lang="id">Penjual buah di pasar</span>
-        </button>
-        <button class="frame example" style="--ratio: 1.211" data-query="A hot air balloon">
-          <img src="/images/202029988.jpg" width="500" height="413" alt="" />
-          <span class="frame-caption">A hot air balloon</span>
-        </button>
-        <button class="frame example" style="--ratio: 1.502" data-query="Orang bersepeda di hutan">
-          <img src="/images/6458049647.jpg" width="500" height="333" alt="" />
-          <span class="frame-caption" lang="id">Orang bersepeda di hutan</span>
-        </button>
-        <button class="frame example" style="--ratio: 1.534" data-query="Climbers on a snowy mountain ridge">
-          <img src="/images/55473406.jpg" width="500" height="326" alt="" />
-          <span class="frame-caption">Climbers on a snowy mountain ridge</span>
-        </button>
+        <p class="note" role="status">31,800 photos, in English or Indonesian</p>
       </div>
     </section>
 
     <!-- Photo search -->
-    <section id="panel-image" class="panel">
+    <section id="panel-image" class="panel form-panel">
       <h1>Find photos that look like yours</h1>
       <p class="intro">Your photo is only used for this search and is not saved</p>
-      <div class="drop-zone" id="search-drop">
-        <input type="file" id="search-file" accept="image/*" class="file-input" aria-label="Choose a photo to search with" />
-        <button id="search-clear" class="close-button hidden" aria-label="Remove photo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-        <img id="search-preview" class="drop-preview hidden" alt="Chosen photo" />
-        <div id="search-placeholder" class="drop-placeholder">
-          <p>Drop a photo here or <span class="link">choose a file</span></p>
-          <p class="hint">JPG, PNG or WebP</p>
+      <div class="print photo-form">
+        <span class="tape butter"></span>
+        <div class="drop-zone" id="search-drop">
+          <input type="file" id="search-file" accept="image/*" class="file-input" aria-label="Choose a photo to search with" />
+          <button id="search-clear" class="close-button hidden" aria-label="Remove photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <img id="search-preview" class="drop-preview hidden" alt="Chosen photo" />
+          <div id="search-placeholder" class="drop-placeholder">
+            <p>Drop a photo here or <span class="link">choose a file</span></p>
+            <p class="hint">JPG, PNG or WebP</p>
+          </div>
         </div>
       </div>
       <button id="image-btn" class="primary" disabled>Find similar photos</button>
+      <p class="note" role="status"></p>
     </section>
 
     <!-- Upload -->
-    <section id="panel-upload" class="panel">
+    <section id="panel-upload" class="panel form-panel">
       <h1>Add a photo to the collection</h1>
       <p class="intro">It can be found by its content right away</p>
-      <div class="drop-zone" id="upload-drop">
-        <input type="file" id="upload-file" accept="image/*" class="file-input" aria-label="Choose a photo to upload" />
-        <button id="upload-clear" class="close-button hidden" aria-label="Remove photo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-        <img id="upload-preview" class="drop-preview hidden" alt="Chosen photo" />
-        <div id="upload-placeholder" class="drop-placeholder">
-          <p>Drop a photo here or <span class="link">choose a file</span></p>
-          <p class="hint">JPG, PNG or WebP, up to 5 MB</p>
+      <div class="print photo-form">
+        <span class="tape butter"></span>
+        <div class="drop-zone" id="upload-drop">
+          <input type="file" id="upload-file" accept="image/*" class="file-input" aria-label="Choose a photo to upload" />
+          <button id="upload-clear" class="close-button hidden" aria-label="Remove photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <img id="upload-preview" class="drop-preview hidden" alt="Chosen photo" />
+          <div id="upload-placeholder" class="drop-placeholder">
+            <p>Drop a photo here or <span class="link">choose a file</span></p>
+            <p class="hint">JPG, PNG or WebP, up to 5 MB</p>
+          </div>
         </div>
-      </div>
-      <div class="caption-field">
-        <label for="upload-caption">Caption</label>
-        <textarea id="upload-caption" rows="2" placeholder="What the photo shows"></textarea>
+        <label for="upload-caption" class="visually-hidden">Caption</label>
+        <textarea id="upload-caption" class="handwriting" rows="2" placeholder="Write a caption here"></textarea>
       </div>
       <button id="upload-btn" class="primary" disabled>Upload photo</button>
+      <p class="note" role="status"></p>
     </section>
 
-    <div id="spinner" class="spinner hidden" role="status">
-      <span class="spinner-ring"></span>
-      <span class="spinner-text"></span>
-    </div>
-    <p id="status" class="status hidden" role="status"></p>
-
-    <section id="results" class="results hidden" aria-label="Results">
-      <div class="results-header">
-        <h2 id="results-title"></h2>
-        <p class="results-meta"><span id="results-count"></span><span id="results-time"></span></p>
-      </div>
-      <p id="related-searches" class="related-searches hidden">
-        Common in these photos <span id="related-words" class="related-words"></span>
-      </p>
-      <div id="grid" class="grid"></div>
-      <button id="load-more-btn" class="secondary hidden">Show more photos</button>
+    <section id="results" class="results hidden" aria-labelledby="results-title">
+      <h2 id="results-title"></h2>
+      <div id="pile" class="pile"></div>
     </section>
   </main>
 
-  <dialog id="viewer" class="viewer">
-    <button id="viewer-close" class="close-button" aria-label="Close">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
+  <dialog id="viewer" class="viewer" aria-label="Photo">
+    <button id="viewer-close" class="close-button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     <img id="viewer-photo" alt="" />
-    <p><span id="viewer-number" class="frame-number"></span><span id="viewer-caption"></span></p>
+    <p><span id="viewer-number" class="rank"></span><span id="viewer-caption" class="handwriting"></span></p>
   </dialog>
 
   <script src="/static/js/app.js"></script>
