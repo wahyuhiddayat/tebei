@@ -1,26 +1,34 @@
-// ── Tab switching ────────────────────────────────────────
+// Tabs
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById(`panel-${tab.dataset.tab}`).classList.add("active");
+    document.querySelectorAll(".tab").forEach((other) => {
+      other.classList.toggle("active", other === tab);
+      other.setAttribute("aria-current", other === tab ? "page" : "false");
+    });
+    document.querySelectorAll(".panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `panel-${tab.dataset.tab}`);
+    });
     clearResults();
+    examplesEl.classList.remove("hidden");
   });
 });
 
-// ── Shared helpers ───────────────────────────────────────
-const statusEl      = document.getElementById("status");
-const resultsMeta   = document.getElementById("results-meta");
-const resultsCount  = document.getElementById("results-count");
-const resultsQuery  = document.getElementById("results-query");
-const resultsTime   = document.getElementById("results-time");
-const grid          = document.getElementById("grid");
-const relatedEl     = document.getElementById("related-searches");
-const relatedChips  = document.getElementById("related-chips");
-const spinner       = document.getElementById("spinner");
-const loadMoreWrap  = document.getElementById("load-more-wrap");
-const loadMoreBtn   = document.getElementById("load-more-btn");
+// Results
+const PAGE_SIZE = 12;
+const statusEl     = document.getElementById("status");
+const resultsEl    = document.getElementById("results");
+const resultsTitle = document.getElementById("results-title");
+const resultsCount = document.getElementById("results-count");
+const resultsTime  = document.getElementById("results-time");
+const grid         = document.getElementById("grid");
+const relatedEl    = document.getElementById("related-searches");
+const relatedWords = document.getElementById("related-words");
+const spinner      = document.getElementById("spinner");
+const loadMoreBtn  = document.getElementById("load-more-btn");
+const examplesEl   = document.getElementById("examples");
+
+let allResults = [];
+let displayedCount = 0;
 
 // Captions come from uploads, so they must never reach innerHTML unescaped.
 function escapeHtml(text) {
@@ -28,75 +36,79 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
-const PAGE_SIZE = 12;
-let allResults = [];
-let displayedCount = 0;
+// Flickr30k separates punctuation with spaces, as in "a dog , running ."
+function tidyCaption(caption) {
+  return (caption || "").replace(/\s+([.,!?;:]|'s\b|n't\b)/g, "$1");
+}
 
-function showSpinner(msg) {
-  spinner.querySelector(".spinner-text").textContent = msg || "Searching...";
+function showSpinner(message) {
+  spinner.querySelector(".spinner-text").textContent = message;
   spinner.classList.remove("hidden");
 }
 
 function hideSpinner() { spinner.classList.add("hidden"); }
 
-function setStatus(msg, type = "") {
-  statusEl.textContent = msg;
-  statusEl.className = `status${type ? " " + type : ""}`;
-  statusEl.classList.remove("hidden");
+function setStatus(message, type = "") {
+  statusEl.textContent = message;
+  statusEl.className = `status ${type}`;
 }
 
-function clearStatus() { statusEl.className = "status hidden"; }
-
 function clearResults() {
-  grid.innerHTML = "";
-  resultsMeta.classList.add("hidden");
+  resultsEl.classList.add("hidden");
   relatedEl.classList.add("hidden");
-  relatedChips.innerHTML = "";
-  loadMoreWrap.classList.add("hidden");
-  suggestionsEl.classList.remove("hidden");
+  statusEl.classList.add("hidden");
+  grid.innerHTML = "";
   allResults = [];
   displayedCount = 0;
   hideSpinner();
-  clearStatus();
 }
 
-function renderCard({ image_url, caption }, index = 0) {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.style.animationDelay = `${index * 35}ms`;
-  card.innerHTML = `
-    <div class="card-img-wrap">
-      <img src="${escapeHtml(image_url)}" alt="" loading="lazy" />
-      <div class="card-overlay">
-        <p class="card-caption">${escapeHtml(caption || "")}</p>
-      </div>
-    </div>`;
-  card.addEventListener("click", () => openModal(image_url, caption));
-  return card;
+// Returns the JSON of a successful response, or throws a message for the user.
+async function readResponse(response) {
+  if (response.status === 429) throw new Error("Too many requests. Try again in a minute");
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Try again");
+  }
+  return body;
 }
 
-function showResults(data, elapsed) {
+function renderResult(photo, number) {
+  const caption = tidyCaption(photo.caption);
+  const frame = document.createElement("button");
+  frame.className = "frame result";
+  frame.innerHTML = `
+    <span class="photo-area"><img src="${escapeHtml(photo.image_url)}" alt="" /></span>
+    <span class="frame-text"><span class="frame-number">${number}</span><span class="frame-caption">${escapeHtml(caption)}</span></span>`;
+  frame.addEventListener("click", () => openViewer(photo.image_url, caption, number));
+  return frame;
+}
+
+function showResults(found, title, elapsed) {
   hideSpinner();
-  clearStatus();
-
-  allResults = data.results;
-  displayedCount = 0;
-
-  resultsCount.textContent = `${Math.min(PAGE_SIZE, data.results.length)} of ${data.total}`;
-  resultsQuery.textContent = data.query;
-  resultsTime.textContent = elapsed ? `(${(elapsed / 1000).toFixed(1)}s)` : "";
-  resultsMeta.classList.remove("hidden");
-
-  suggestionsEl.classList.add("hidden");
-
-  if (data.results.length === 0) {
-    setStatus("No results found.");
+  allResults = found.results;
+  if (allResults.length === 0) {
+    setStatus("No photos found");
     return;
   }
-
-  showRelated(data.results, data.query);
-  loadPage();
+  resultsTitle.textContent = title;
+  resultsTime.textContent = `${(elapsed / 1000).toFixed(1)} s`;
+  resultsEl.classList.remove("hidden");
+  showRelated(allResults, found.query);
+  showNextPage();
 }
+
+function showNextPage() {
+  const end = Math.min(displayedCount + PAGE_SIZE, allResults.length);
+  for (let i = displayedCount; i < end; i++) {
+    grid.appendChild(renderResult(allResults[i], i + 1));
+  }
+  displayedCount = end;
+  resultsCount.textContent = `${displayedCount} of ${allResults.length} photos`;
+  loadMoreBtn.classList.toggle("hidden", displayedCount === allResults.length);
+}
+
+loadMoreBtn.addEventListener("click", showNextPage);
 
 const STOP = new Set([
   "a","an","the","is","are","was","were","in","on","at","to","of","and","or",
@@ -112,71 +124,50 @@ const STOP = new Set([
 
 function showRelated(results, query) {
   const queryWords = new Set(query.toLowerCase().split(/\s+/));
-  const freq = {};
-  for (const r of results) {
-    if (!r.caption) continue;
-    const words = r.caption.toLowerCase().replace(/[.,!?;:'"()]/g, "").split(/\s+/);
-    const seen = new Set();
-    for (const w of words) {
-      if (w.length < 3 || STOP.has(w) || queryWords.has(w) || seen.has(w)) continue;
-      seen.add(w);
-      freq[w] = (freq[w] || 0) + 1;
+  const counts = {};
+  for (const { caption } of results) {
+    const words = new Set((caption || "").toLowerCase().replace(/[.,!?;:'"()]/g, "").split(/\s+/));
+    for (const word of words) {
+      if (word.length < 3 || STOP.has(word) || queryWords.has(word)) continue;
+      counts[word] = (counts[word] || 0) + 1;
     }
   }
-  const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  if (!sorted.length) return;
+  const common = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!common.length) return;
 
-  relatedChips.innerHTML = sorted
-    .map(([w]) => `<button class="related-chip">${escapeHtml(w)}</button>`)
+  relatedWords.innerHTML = common
+    .map(([word]) => `<button class="related-word">${escapeHtml(word)}</button>`)
     .join("");
   relatedEl.classList.remove("hidden");
-
-  relatedChips.querySelectorAll(".related-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      textQueryEl.value = chip.textContent;
-      runTextSearch();
-    });
+  relatedWords.querySelectorAll(".related-word").forEach((word) => {
+    word.addEventListener("click", () => searchFor(word.textContent));
   });
 }
 
-function loadPage() {
-  const end = Math.min(displayedCount + PAGE_SIZE, allResults.length);
-  for (let i = displayedCount; i < end; i++) {
-    grid.appendChild(renderCard(allResults[i], i - displayedCount));
-  }
-  displayedCount = end;
-  resultsCount.textContent = `${displayedCount} of ${allResults.length}`;
+// Photo viewer
+const viewer        = document.getElementById("viewer");
+const viewerPhoto   = document.getElementById("viewer-photo");
+const viewerCaption = document.getElementById("viewer-caption");
+const viewerNumber  = document.getElementById("viewer-number");
 
-  if (displayedCount < allResults.length) {
-    loadMoreWrap.classList.remove("hidden");
-  } else {
-    loadMoreWrap.classList.add("hidden");
-  }
+function openViewer(url, caption, number) {
+  viewerPhoto.src = url;
+  viewerPhoto.alt = caption;
+  viewerCaption.textContent = caption;
+  viewerNumber.textContent = number;
+  viewer.showModal();
 }
 
-loadMoreBtn.addEventListener("click", loadPage);
+document.getElementById("viewer-close").addEventListener("click", () => viewer.close());
+// The backdrop belongs to the dialog element, so its clicks are told apart by position.
+viewer.addEventListener("click", (event) => {
+  const box = viewer.getBoundingClientRect();
+  const inside = event.clientX >= box.left && event.clientX <= box.right
+    && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (event.target === viewer && !inside) viewer.close();
+});
 
-// ── Modal ────────────────────────────────────────────────
-const modal        = document.getElementById("modal");
-const modalImg     = document.getElementById("modal-img");
-const modalCaption = document.getElementById("modal-caption");
-
-function openModal(src, caption) {
-  modalImg.src = src;
-  modalCaption.textContent = caption || "";
-  modal.classList.remove("hidden");
-}
-
-function closeModal() {
-  modal.classList.add("hidden");
-  modalImg.src = "";
-}
-
-document.getElementById("modal-close").addEventListener("click", closeModal);
-document.querySelector(".modal-backdrop").addEventListener("click", closeModal);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-
-// ── Drop zone setup ──────────────────────────────────────
+// Drop zones
 function setupDropZone(dropId, fileInputId, previewId, placeholderId, clearBtnId, onFile, onClear) {
   const drop        = document.getElementById(dropId);
   const fileInput   = document.getElementById(fileInputId);
@@ -214,14 +205,15 @@ function setupDropZone(dropId, fileInputId, previewId, placeholderId, clearBtnId
   });
 
   fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
+  return reset;
 }
 
-// ── Image Search ─────────────────────────────────────────
+// Photo search
 let searchFile = null;
 const imageBtnEl = document.getElementById("image-btn");
 
-setupDropZone("search-drop", "search-file", "search-preview", "search-placeholder", "search-clear", (f) => {
-  searchFile = f;
+setupDropZone("search-drop", "search-file", "search-preview", "search-placeholder", "search-clear", (file) => {
+  searchFile = file;
   imageBtnEl.disabled = false;
 }, () => {
   searchFile = null;
@@ -232,26 +224,25 @@ imageBtnEl.addEventListener("click", async () => {
   if (!searchFile) return;
   imageBtnEl.disabled = true;
   clearResults();
-  showSpinner("Searching for similar images...");
+  showSpinner("Looking for similar photos");
 
   const form = new FormData();
   form.append("image", searchFile);
   form.append("top_k", 36);
 
-  const t0 = Date.now();
+  const started = Date.now();
   try {
-    const res = await fetch("/api/search/image", { method: "POST", body: form });
-    if (!res.ok) throw new Error(await res.text());
-    showResults(await res.json(), Date.now() - t0);
-  } catch (err) {
+    const found = await readResponse(await fetch("/api/search/image", { method: "POST", body: form }));
+    showResults(found, "Similar to your photo", Date.now() - started);
+  } catch (error) {
     hideSpinner();
-    setStatus(`Error: ${err.message}`, "error");
+    setStatus(error.message, "error");
   } finally {
-    imageBtnEl.disabled = false;
+    imageBtnEl.disabled = !searchFile;
   }
 });
 
-// ── Text Search ──────────────────────────────────────────
+// Text search
 const textBtnEl   = document.getElementById("text-btn");
 const textQueryEl = document.getElementById("text-query");
 
@@ -260,26 +251,40 @@ async function runTextSearch() {
   if (!query) return;
   textBtnEl.disabled = true;
   clearResults();
-  showSpinner("Searching...");
+  examplesEl.classList.add("hidden");
+  showSpinner("Searching");
 
-  const t0 = Date.now();
+  const started = Date.now();
   try {
-    const res = await fetch("/api/search/text", {
+    const found = await readResponse(await fetch("/api/search/text", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, top_k: 36 }),
-    });
-    if (!res.ok) throw new Error(await res.text());
-    showResults(await res.json(), Date.now() - t0);
-  } catch (err) {
+    }));
+    showResults(found, query, Date.now() - started);
+  } catch (error) {
     hideSpinner();
-    setStatus(`Error: ${err.message}`, "error");
+    setStatus(error.message, "error");
   } finally {
     textBtnEl.disabled = false;
   }
 }
 
-textBtnEl.addEventListener("click", runTextSearch);
+function searchFor(query) {
+  closeAutocomplete();
+  textQueryEl.value = query;
+  // Related words also appear under photo searches, where the text tab is closed.
+  const textTab = document.querySelector('.tab[data-tab="text"]');
+  if (!textTab.classList.contains("active")) textTab.click();
+  window.scrollTo({ top: 0 });
+  runTextSearch();
+}
+
+examplesEl.querySelectorAll(".example").forEach((example) => {
+  example.addEventListener("click", () => searchFor(example.dataset.query));
+});
+
+textBtnEl.addEventListener("click", () => { closeAutocomplete(); runTextSearch(); });
 textQueryEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") { closeAutocomplete(); runTextSearch(); }
   else if (e.key === "ArrowDown") { e.preventDefault(); navigateAutocomplete(1); }
@@ -287,30 +292,14 @@ textQueryEl.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { closeAutocomplete(); }
 });
 
-// ── Suggestions ──────────────────────────────────────────
-const suggestionsEl = document.getElementById("suggestions");
-
-fetch("/api/search/suggestions")
-  .then((r) => r.json())
-  .then((data) => {
-    suggestionsEl.innerHTML = data.suggestions
-      .map((s) => `<button class="suggestion-chip">${escapeHtml(s)}</button>`)
-      .join("");
-    suggestionsEl.querySelectorAll(".suggestion-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        textQueryEl.value = chip.textContent;
-        runTextSearch();
-      });
-    });
-  })
-  .catch(() => {});
-
-// ── Autocomplete ─────────────────────────────────────────
+// Autocomplete
 const acList = document.getElementById("autocomplete-list");
 let acIndex = -1;
 let acDebounce = null;
 
 function closeAutocomplete() {
+  clearTimeout(acDebounce);
+  acDebounce = null;
   acList.classList.add("hidden");
   acList.innerHTML = "";
   acIndex = -1;
@@ -331,10 +320,12 @@ textQueryEl.addEventListener("input", () => {
   clearTimeout(acDebounce);
   const q = textQueryEl.value.trim();
   if (q.length < 2) { closeAutocomplete(); return; }
-  acDebounce = setTimeout(async () => {
+  const request = setTimeout(async () => {
     try {
       const res = await fetch(`/api/search/autocomplete?q=${encodeURIComponent(q)}`);
       const data = await res.json();
+      // A search or newer typing has replaced this request.
+      if (acDebounce !== request) return;
       if (!data.results.length) { closeAutocomplete(); return; }
       acList.innerHTML = data.results
         .map((t) => `<div class="autocomplete-item">${escapeHtml(t)}</div>`)
@@ -350,18 +341,20 @@ textQueryEl.addEventListener("input", () => {
       });
     } catch (e) { closeAutocomplete(); }
   }, 150);
+  acDebounce = request;
 });
 
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".search-wrap")) closeAutocomplete();
 });
 
-// ── Upload ───────────────────────────────────────────────
+// Upload
 let uploadFile = null;
 const uploadBtnEl = document.getElementById("upload-btn");
+const uploadCaptionEl = document.getElementById("upload-caption");
 
-setupDropZone("upload-drop", "upload-file", "upload-preview", "upload-placeholder", "upload-clear", (f) => {
-  uploadFile = f;
+const resetUpload = setupDropZone("upload-drop", "upload-file", "upload-preview", "upload-placeholder", "upload-clear", (file) => {
+  uploadFile = file;
   uploadBtnEl.disabled = false;
 }, () => {
   uploadFile = null;
@@ -370,27 +363,26 @@ setupDropZone("upload-drop", "upload-file", "upload-preview", "upload-placeholde
 
 uploadBtnEl.addEventListener("click", async () => {
   if (!uploadFile) return;
-  const caption = document.getElementById("upload-caption").value.trim();
-  if (!caption) { setStatus("Please add a caption before uploading.", "error"); return; }
+  const caption = uploadCaptionEl.value.trim();
+  if (!caption) { setStatus("Add a caption first", "error"); return; }
 
   uploadBtnEl.disabled = true;
-  showSpinner("Uploading...");
+  statusEl.classList.add("hidden");
+  showSpinner("Uploading");
 
   const form = new FormData();
   form.append("image", uploadFile);
   form.append("caption", caption);
 
   try {
-    const res = await fetch("/api/upload/image", { method: "POST", body: form });
-    if (!res.ok) throw new Error(await res.text());
-    const data = await res.json();
-    hideSpinner();
-    setStatus(`Uploaded "${data.image_id}" successfully.`, "success");
-    document.getElementById("upload-caption").value = "";
-  } catch (err) {
-    hideSpinner();
-    setStatus(`Upload failed: ${err.message}`, "error");
+    await readResponse(await fetch("/api/upload/image", { method: "POST", body: form }));
+    uploadCaptionEl.value = "";
+    resetUpload();
+    setStatus("Photo added. You can search for it now", "success");
+  } catch (error) {
+    setStatus(error.message, "error");
   } finally {
-    uploadBtnEl.disabled = false;
+    hideSpinner();
+    uploadBtnEl.disabled = !uploadFile;
   }
 });

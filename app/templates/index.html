@@ -3,135 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tebei — text-image retrieval</title>
+  <title>tebei: find a photo by describing it</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191a'/%3E%3Crect x='7' y='9' width='18' height='14' fill='none' stroke='%23f3f4f4' stroke-width='2.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <div class="container">
+  <header class="site-header">
+    <a class="wordmark" href="/">tebei</a>
+    <nav class="tabs" aria-label="Search and upload">
+      <button class="tab active" data-tab="text" aria-current="page">By text</button>
+      <button class="tab" data-tab="image">By photo</button>
+      <button class="tab" data-tab="upload">Upload</button>
+    </nav>
+  </header>
 
-    <!-- Header -->
-    <header>
-      <img class="logo" src="/public/tebei-logo.png" alt="tebei" />
-      <p class="subtitle">text · image · retrieval</p>
-    </header>
-
-    <!-- Tabs -->
-    <div class="tabs">
-      <button class="tab active" data-tab="text">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        Text Search
-      </button>
-      <button class="tab" data-tab="image">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        Image Search
-      </button>
-      <button class="tab" data-tab="upload">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Upload
-      </button>
-    </div>
-
-    <!-- ── Panel: Text Search ── -->
-    <div id="panel-text" class="panel active">
+  <main>
+    <!-- Text search -->
+    <section id="panel-text" class="panel active">
+      <h1>Find a photo by describing it</h1>
+      <p class="intro">Write in English or Indonesian to search about 31,800 photos from Flickr30k</p>
       <div class="search-wrap">
         <div class="search-bar">
-          <input id="text-query" type="text" placeholder="Search images by description..." autocomplete="off" />
-          <button id="text-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-            Search
-          </button>
+          <input id="text-query" type="text" placeholder="Describe a photo" aria-label="Describe a photo" autocomplete="off" />
+          <button id="text-btn" class="primary">Search</button>
         </div>
         <div id="autocomplete-list" class="autocomplete-list hidden"></div>
       </div>
-      <div id="suggestions" class="suggestions"></div>
-    </div>
+      <div id="examples" class="examples" aria-label="Example searches">
+        <button class="frame example" style="--ratio: 1.506" data-query="Anjing lari di pantai">
+          <img src="/images/3466353172.jpg" width="500" height="332" alt="" />
+          <span class="frame-caption" lang="id">Anjing lari di pantai</span>
+        </button>
+        <button class="frame example" style="--ratio: 1.333" data-query="A surfer riding a big wave">
+          <img src="/images/7325899094.jpg" width="500" height="375" alt="" />
+          <span class="frame-caption">A surfer riding a big wave</span>
+        </button>
+        <button class="frame example" style="--ratio: 1.502" data-query="Penjual buah di pasar">
+          <img src="/images/4985722941.jpg" width="500" height="333" alt="" />
+          <span class="frame-caption" lang="id">Penjual buah di pasar</span>
+        </button>
+        <button class="frame example" style="--ratio: 1.211" data-query="A hot air balloon">
+          <img src="/images/202029988.jpg" width="500" height="413" alt="" />
+          <span class="frame-caption">A hot air balloon</span>
+        </button>
+        <button class="frame example" style="--ratio: 1.502" data-query="Orang bersepeda di hutan">
+          <img src="/images/6458049647.jpg" width="500" height="333" alt="" />
+          <span class="frame-caption" lang="id">Orang bersepeda di hutan</span>
+        </button>
+        <button class="frame example" style="--ratio: 1.534" data-query="Climbers on a snowy mountain ridge">
+          <img src="/images/55473406.jpg" width="500" height="326" alt="" />
+          <span class="frame-caption">Climbers on a snowy mountain ridge</span>
+        </button>
+      </div>
+    </section>
 
-    <!-- ── Panel: Image Search ── -->
-    <div id="panel-image" class="panel">
+    <!-- Photo search -->
+    <section id="panel-image" class="panel">
+      <h1>Find photos that look like yours</h1>
+      <p class="intro">Your photo is only used for this search and is not saved</p>
       <div class="drop-zone" id="search-drop">
-        <button id="search-clear" class="drop-clear hidden">&times;</button>
-        <img id="search-preview" class="drop-preview hidden" alt="preview" />
+        <input type="file" id="search-file" accept="image/*" class="file-input" aria-label="Choose a photo to search with" />
+        <button id="search-clear" class="close-button hidden" aria-label="Remove photo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <img id="search-preview" class="drop-preview hidden" alt="Chosen photo" />
         <div id="search-placeholder" class="drop-placeholder">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          <p>Drop an image here or <span class="link">click to browse</span></p>
-          <p class="hint">JPG, PNG, WEBP supported</p>
+          <p>Drop a photo here or <span class="link">choose a file</span></p>
+          <p class="hint">JPG, PNG or WebP</p>
         </div>
-        <input type="file" id="search-file" accept="image/*" class="file-input" />
       </div>
-      <div class="panel-actions">
-        <button id="image-btn" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-          Find Similar
-        </button>
-      </div>
-    </div>
+      <button id="image-btn" class="primary" disabled>Find similar photos</button>
+    </section>
 
-    <!-- ── Panel: Upload ── -->
-    <div id="panel-upload" class="panel">
+    <!-- Upload -->
+    <section id="panel-upload" class="panel">
+      <h1>Add a photo to the collection</h1>
+      <p class="intro">It can be found by its content right away</p>
       <div class="drop-zone" id="upload-drop">
-        <button id="upload-clear" class="drop-clear hidden">&times;</button>
-        <img id="upload-preview" class="drop-preview hidden" alt="preview" />
-        <div id="upload-placeholder" class="drop-placeholder">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <p>Drop an image here or <span class="link">click to browse</span></p>
-          <p class="hint">JPG, PNG, WEBP supported</p>
-        </div>
-        <input type="file" id="upload-file" accept="image/*" class="file-input" />
-      </div>
-      <div class="caption-wrap">
-        <label for="upload-caption">Caption / Description</label>
-        <textarea id="upload-caption" rows="2" placeholder="Describe the image content..."></textarea>
-      </div>
-      <div class="panel-actions">
-        <button id="upload-btn" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Upload Image
+        <input type="file" id="upload-file" accept="image/*" class="file-input" aria-label="Choose a photo to upload" />
+        <button id="upload-clear" class="close-button hidden" aria-label="Remove photo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
+        <img id="upload-preview" class="drop-preview hidden" alt="Chosen photo" />
+        <div id="upload-placeholder" class="drop-placeholder">
+          <p>Drop a photo here or <span class="link">choose a file</span></p>
+          <p class="hint">JPG, PNG or WebP, up to 5 MB</p>
+        </div>
       </div>
-    </div>
-
-    <!-- Loading spinner -->
-    <div id="spinner" class="spinner hidden">
-      <div class="spinner-ring"></div>
-      <p class="spinner-text">Searching...</p>
-    </div>
-
-    <!-- Status -->
-    <div id="status" class="status hidden"></div>
-
-    <!-- Results meta -->
-    <div id="results-meta" class="results-meta hidden">
-      <span id="results-count"></span> results for "<em id="results-query"></em>"
-      <span id="results-time" class="results-time"></span>
-    </div>
-
-    <!-- Related searches -->
-    <div id="related-searches" class="related-searches hidden">
-      <span class="related-label">Related:</span>
-      <div id="related-chips" class="related-chips"></div>
-    </div>
-
-    <!-- Grid -->
-    <div id="grid" class="grid"></div>
-
-    <!-- Load more -->
-    <div id="load-more-wrap" class="load-more-wrap hidden">
-      <button id="load-more-btn">Load more results</button>
-    </div>
-
-    <!-- Image modal -->
-    <div id="modal" class="modal hidden">
-      <div class="modal-backdrop"></div>
-      <div class="modal-content">
-        <button id="modal-close" class="modal-close">&times;</button>
-        <img id="modal-img" alt="" />
-        <p id="modal-caption"></p>
+      <div class="caption-field">
+        <label for="upload-caption">Caption</label>
+        <textarea id="upload-caption" rows="2" placeholder="What the photo shows"></textarea>
       </div>
-    </div>
+      <button id="upload-btn" class="primary" disabled>Upload photo</button>
+    </section>
 
-  </div>
+    <div id="spinner" class="spinner hidden" role="status">
+      <span class="spinner-ring"></span>
+      <span class="spinner-text"></span>
+    </div>
+    <p id="status" class="status hidden" role="status"></p>
+
+    <section id="results" class="results hidden" aria-label="Results">
+      <div class="results-header">
+        <h2 id="results-title"></h2>
+        <p class="results-meta"><span id="results-count"></span><span id="results-time"></span></p>
+      </div>
+      <p id="related-searches" class="related-searches hidden">
+        Common in these photos <span id="related-words" class="related-words"></span>
+      </p>
+      <div id="grid" class="grid"></div>
+      <button id="load-more-btn" class="secondary hidden">Show more photos</button>
+    </section>
+  </main>
+
+  <dialog id="viewer" class="viewer">
+    <button id="viewer-close" class="close-button" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <img id="viewer-photo" alt="" />
+    <p><span id="viewer-number" class="frame-number"></span><span id="viewer-caption"></span></p>
+  </dialog>
+
   <script src="/static/js/app.js"></script>
 </body>
 </html>
