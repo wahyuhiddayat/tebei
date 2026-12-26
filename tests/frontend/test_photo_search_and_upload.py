@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from playwright.async_api import expect
 
 from tests.photos import png
@@ -54,3 +55,12 @@ async def test_uploaded_photo_can_be_found(page):
 
     await find_similar(page, NEW_PHOTO)
     await expect(page.get_by_role("button", name="Photo 1: A zebra at noon")).to_be_visible()
+
+
+@pytest.mark.parametrize("tab", ["By photo", "Upload"])
+async def test_decorative_film_does_not_react_to_the_mouse(page, tab):
+    await page.get_by_role("button", name=tab, exact=True).click()
+    for frame in await page.locator("#film-rolls .film-frame").all():
+        box = await frame.bounding_box()
+        await page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        assert not await frame.evaluate("frame => frame.matches(':hover')")

@@ -78,7 +78,8 @@ button { cursor: pointer; border: none; background: none; text-align: left; }
 /* The table is drawn on a 1280 by 800 sheet, and --u is the size of one sheet pixel. */
 .film-rolls, .examples { --u: min(100vw / 1280, 100dvh / 800); }
 
-.film-rolls { position: fixed; inset: 0; overflow: hidden; }
+/* Decoration only. The film in the results can be clicked. */
+.film-rolls { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 
 .examples { position: relative; height: 100dvh; overflow: hidden; }
 
