@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Text-Image Search Engine"
     IMAGES_DIR: str = "data/raw/Images"
     CAPTIONS_FILE: str = "data/raw/captions.txt"
-    INDEX_DIR: str = "data/index"
+    INDEX_DIR: str = "data/index/siglip2"
     MAX_UPLOAD_SIZE: int = 5 * 1024 * 1024
     GEMINI_API_KEY: str = ""
     DEVICE: str = "cpu"

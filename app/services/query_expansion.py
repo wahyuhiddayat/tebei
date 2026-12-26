@@ -3,7 +3,6 @@ from collections.abc import Callable
 from functools import lru_cache
 
 import requests
-from deep_translator import GoogleTranslator
 
 logger = logging.getLogger(__name__)
 
@@ -16,19 +15,6 @@ PROMPT_TEMPLATE = (
     "Each line is a short sentence describing what the photo looks like.\n"
     "No numbering, no explanation, just 3 lines."
 )
-
-
-def translate_to_english(query: str) -> str:
-    """Detect the language of a query and translate it to English.
-
-    Returns:
-        The translation, or the original query if translation fails.
-    """
-    try:
-        return GoogleTranslator(source="auto", target="en").translate(query) or query
-    except Exception as error:
-        logger.warning("Translation failed, searching the original query: %s", error)
-        return query
 
 
 def create_gemini_describer(api_key: str) -> Callable[[str], list[str]]:

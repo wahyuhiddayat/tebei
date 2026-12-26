@@ -1,199 +1,85 @@
-# tebei — Text-Image Search Engine
+# tebei: Text-Image Search Engine
 
-> A multimodal search engine that retrieves images using natural language queries or similar images, powered by CLIP embeddings, FAISS vector indexing, BM25 lexical search, LLM query expansion, and cross-encoder reranking.
+> Search 31,783 photos by describing them in English or Indonesian, or with another photo.
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
-![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F32-purple)
+![SigLIP 2](https://img.shields.io/badge/SigLIP_2-base-purple)
 ![FAISS](https://img.shields.io/badge/FAISS-IndexFlatIP-orange)
 
----
+tebei was built by three students for the Information Retrieval course at
+Universitas Indonesia (2025/2026). The course version combined CLIP, BM25,
+Rocchio feedback, and a cross-encoder reranker. This version comes from measuring
+those components: most of them did not earn their cost, so they were removed.
 
-## Team
+## Results
 
-| Name | NPM |
-|---|---|
-| Muhammad Hafiz | 2206082732 |
-| Ratu Nadya Anjania | 2206029752 |
-| Wahyu Hidayat | 2206081894 |
+Each query describes one photo, and the system must find that photo among all
+31,783. These 1,000 test queries were not used to choose the system.
 
----
+| System | Recall@1 | Recall@10 | p95 search time (CPU) |
+|---|---|---|---|
+| Course version | 22.6% | 47.7% | 2.54 s |
+| **This version** | **43.6%** | **74.8%** | **0.09 s** |
 
+Recall@10 rose by 27.1 points (95% interval 23.6 to 30.6).
 
-## Table of Contents
+The components were chosen on 1,000 other queries by comparing all 26 possible
+combinations with a rule that was fixed before the comparison:
 
-- [Overview](#overview)
-- [Features](#features)
-- [Architecture](#architecture)
-- [Retrieval Pipeline](#retrieval-pipeline)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
-- [API Reference](#api-reference)
-- [Development](#development)
-- [Design Decisions](#design-decisions)
-- [Known Limitations](#known-limitations)
-- [Team](#team)
+| Component | Decision | Reason |
+|---|---|---|
+| SigLIP 2 | Kept | Alone it ties the best Recall@10, 71.0% |
+| BM25 | Removed | Adds 0.0 points to SigLIP 2 |
+| Rocchio feedback | Removed | Never raised Recall@10 in 12 comparisons |
+| Reranker | Removed | More than 1 second per search |
 
----
+Only one photo counts as correct for each query, although others may fit too. The
+scores therefore compare systems and do not state how often users are satisfied.
+[docs/evaluation.md](docs/evaluation.md) has the method, limits, and full results.
 
-## Overview
-
-**tebei** is a full-stack multimodal information retrieval system built as the final project for the Information Retrieval course (2025–2026). It allows users to:
-
-- Search a corpus of ~31,000 Flickr images using free-form natural language
-- Find visually similar images by uploading a query image
-- Expand the index by uploading new images with captions
-
-The system combines multiple retrieval strategies — semantic vector search, BM25 lexical search, LLM query expansion, Rocchio pseudo-relevance feedback, and cross-encoder reranking — into a single hybrid pipeline.
-
----
+**Indonesian queries** reach 61.4% Recall@10 on the development queries, against
+71.0% for the same queries in English. Without translation they reach 52.0%.
 
 ## Features
 
 | Feature | Description |
 |---|---|
-| **Text-to-image search** | Hybrid retrieval combining CLIP semantic search and BM25 lexical search, fused with Reciprocal Rank Fusion (RRF) |
-| **Image-to-image search** | Visual similarity search using CLIP image embeddings with Rocchio pseudo-relevance feedback |
-| **LLM query expansion** | Gemini 2.5 Flash generates 3 visual descriptions per query; CLIP encodes them and averages vectors to enrich the query representation |
-| **Pseudo-relevance feedback** | Rocchio algorithm refines the query vector using the top-K retrieved results as positive examples and the most dissimilar vectors as negative examples |
-| **Cross-encoder reranking** | A `ms-marco-MiniLM-L6-v2` cross-encoder rescores the query against all captions of each candidate and reorders final results |
-| **Multilingual queries** | Automatic language detection and translation to English via Google Translate before encoding |
-| **Autocomplete** | Patricia tree (compressed trie) over the 500 most frequent caption words and 200 most frequent word pairs, providing O(k) prefix lookup |
-| **Search suggestions** | Curated popular terms derived from caption token frequency at startup |
-| **Image upload** | Users can add new images with captions; the system encodes and adds them to the live FAISS and BM25 indexes |
-| **Rate limiting** | Per-IP throttling via slowapi to ensure fair access under concurrent load |
+| **Text search** | Finds photos by their content, so photos do not need captions |
+| **Photo search** | Finds photos that look like an uploaded photo |
+| **Indonesian queries** | Translated to English by a local model, without an API key |
+| **Autocomplete and suggestions** | Frequent caption words and word pairs in a Patricia tree |
+| **Upload** | Adds a photo to the index, searchable immediately |
+| **Query expansion** | Optional. Gemini writes three descriptions of a query, and their embeddings are averaged. Off without an API key, and its effect has not been measured |
 
----
+## How It Works
 
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                        Client (Browser)                  │
-│           Vanilla JS + Fetch API + Jinja2 template       │
-└────────────────────────┬────────────────────────────────┘
-                         │ HTTP
-┌────────────────────────▼────────────────────────────────┐
-│                    FastAPI Application                    │
-│                                                          │
-│  ┌──────────────┐   ┌──────────────┐  ┌──────────────┐  │
-│  │ /api/search  │   │ /api/upload  │  │  Rate Limiter│  │
-│  └──────┬───────┘   └──────┬───────┘  └──────────────┘  │
-│         │                  │                              │
-│  ┌──────▼───────────────────▼────────────────────────┐   │
-│  │                    Services Layer                  │   │
-│  │                                                    │   │
-│  │  SearchPipeline     CaptionStore   Suggestions     │   │
-│  │  ├─ Translation     ├─ Captions    ├─ Popular terms│   │
-│  │  ├─ LLM expansion   └─ BM25 index  └─ Patricia tree│   │
-│  │  ├─ Rocchio PRF                                    │   │
-│  │  ├─ RRF fusion                                     │   │
-│  │  └─ Cross-encoder reranking                        │   │
-│  └────────────────────────────────────────────────────┘   │
-│                                                          │
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │          ImageEncoder and ImageIndex (shared)       │  │
-│  │   CLIP ViT-B/32                                     │  │
-│  │   FAISS IndexFlatIP                                 │  │
-│  └─────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
-                         │
-              ┌──────────▼──────────┐
-              │   data/index/clip/  │
-              │  image_index.faiss  │
-              │  metadata.json      │
-              └─────────────────────┘
+```mermaid
+flowchart LR
+    text[Text query] --> language{English?}
+    language -- yes --> encoder
+    language -- no --> translation[Indonesian to English model] --> encoder
+    photo[Photo query] --> encoder[SigLIP 2]
+    encoder --> index[(FAISS index)]
+    index --> results[Most similar photos]
 ```
 
----
-
-## Retrieval Pipeline
-
-### Text-to-Image Search
-
-```
-User query
-    │
-    ▼
-[1] Auto-translate to English (Google Translate)
-    │
-    ▼
-[2] LLM Query Expansion (Gemini 2.5 Flash)
-    │  Generates 3 visual descriptions
-    │  Encodes query + descriptions → averages CLIP vectors
-    │
-    ▼
-[3] Pseudo-Relevance Feedback (Rocchio)
-    │  positive  = top-10 most similar vectors (FAISS search)
-    │  negative  = top-10 most dissimilar vectors (FAISS search with -q)
-    │  refined   = α·q + β·mean(positive) - γ·mean(negative)
-    │  α=1.0, β=0.75, γ=0.15
-    │
-    ▼──────────────────────────────────────┐
-    │  Semantic search                     │  Lexical search
-    │  CLIP embedding → FAISS IndexFlatIP  │  BM25 Okapi (rank-bm25)
-    │  cosine similarity (L2-normalized)   │  term-frequency scoring
-    └──────────────┬───────────────────────┘
-                   │
-                   ▼
-           [4] RRF Fusion  (k=60)
-               score(d) = Σ 1/(k + rank_i(d))
-                   │
-                   ▼
-           [5] Cross-Encoder Reranking
-               ms-marco-MiniLM-L6-v2
-               scores (query, all captions) pairs
-               falls back to RRF order if top score < 0.1
-                   │
-                   ▼
-               Top-K results
-```
-
-![Text Search Pipeline](docs/text-search-pipeline.svg)
-
-### Image-to-Image Search
-
-```
-Query image (bytes)
-    │
-    ▼
-[1] CLIP image encoder → 512-dim embedding
-    │
-    ▼
-[2] Pseudo-Relevance Feedback (Rocchio)
-    │  Same formula as text pipeline
-    │
-    ▼
-[3] FAISS IndexFlatIP cosine search
-    │
-    ▼
-Top-K visually similar images
-```
-
-![Image Search Pipeline](docs/image-search-pipeline.svg)
-
----
+1. A query counts as English if at least 60% of its words are common in the photo
+   captions. This rule is right for all 2,000 English and 1,000 Indonesian
+   evaluation queries.
+2. `opus-mt-id-en` translates the other queries.
+3. SigLIP 2 turns the text or photo into a vector.
+4. FAISS compares it with the vector of every photo and returns the closest ones.
 
 ## Tech Stack
 
-| Component | Technology | Reason |
-|---|---|---|
-| **Backend framework** | FastAPI + Uvicorn | Async, fast, auto-generates OpenAPI docs |
-| **Embedding model** | CLIP ViT-B/32 (transformers) | Single model encodes both text and images into the same 512-dim space |
-| **Vector index** | FAISS IndexFlatIP | Exact inner-product search on L2-normalized vectors = exact cosine similarity |
-| **Lexical search** | BM25 Okapi (rank-bm25) | Complements semantic search; handles rare keywords and exact matches |
-| **Reranker** | cross-encoder/ms-marco-MiniLM-L6-v2 | Cross-attention over `(query, caption)` pairs provides more accurate relevance signal than bi-encoder scores |
-| **LLM expansion** | Gemini 2.5 Flash | Generates visual descriptions to enrich abstract queries |
-| **Translation** | deep-translator (Google Translate) | Enables multilingual queries without a separate multilingual CLIP |
-| **Autocomplete** | Patricia tree (compressed trie) | O(k) prefix lookup where k is the query length |
-| **Rate limiting** | slowapi | Per-IP throttling with configurable limits per endpoint |
-| **Stopwords** | NLTK English stopwords | Filters noise words from autocomplete and suggestions |
-| **Configuration** | pydantic-settings | Type-safe settings from environment variables |
-| **Containerization** | Docker + docker-compose | Reproducible deployment |
-| **Dataset** | Flickr30k (31,783 images, 5 captions each) | Standard IR benchmark with diverse real-world photography |
-
----
+| Layer | Technology |
+|---|---|
+| Web | FastAPI, Uvicorn, slowapi rate limits, plain JavaScript |
+| Image model | [SigLIP 2 base](https://huggingface.co/google/siglip2-base-patch16-224) with Hugging Face Transformers |
+| Translation | [opus-mt-id-en](https://huggingface.co/Helsinki-NLP/opus-mt-id-en) |
+| Vector search | FAISS `IndexFlatIP` |
+| Data | [Flickr30k](https://www.kaggle.com/datasets/srinivasac/flickr30k-dataset) |
 
 ## Getting Started
 
@@ -201,7 +87,7 @@ Top-K visually similar images
 
 - Python 3.11+ (for local dev) or Docker
 - Flickr30k dataset ([Kaggle](https://www.kaggle.com/datasets/srinivasac/flickr30k-dataset))
-- Gemini API key from [Google AI Studio](https://aistudio.google.com/) *(optional — falls back to PRF-only if absent)*
+- Gemini API key from [Google AI Studio](https://aistudio.google.com/) *(optional)*
 
 ### Local Development
 
@@ -222,9 +108,9 @@ mkdir -p data/raw/Images
 
 # 4. Configure environment
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=your-key-here
+# GEMINI_API_KEY is optional
 
-# 5. Build the FAISS index (runs once, ~20 min on CPU)
+# 5. Build the FAISS index (runs once, slow without DEVICE=cuda)
 python -m scripts.build_index
 
 # 6. Start the development server (hot-reload)
@@ -237,7 +123,7 @@ make run
 ```bash
 # 1. Place dataset files (same as step 3 above)
 
-# 2. Create .env with your Gemini API key
+# 2. Create .env (GEMINI_API_KEY is optional)
 cp .env.example .env
 
 # 3. Build the index inside Docker
@@ -257,7 +143,7 @@ docker-compose up -d
 | `APP_NAME` | `Text-Image Search Engine` | Application name |
 | `IMAGES_DIR` | `data/raw/Images` | Directory with the photos |
 | `CAPTIONS_FILE` | `data/raw/captions.txt` | Caption file |
-| `INDEX_DIR` | `data/index` | Directory with one index per image model |
+| `INDEX_DIR` | `data/index/siglip2` | Directory of the photo index |
 | `MAX_UPLOAD_SIZE` | `5242880` | Maximum upload size in bytes (5 MB) |
 | `GEMINI_API_KEY` | *(empty)* | Gemini API key for LLM query expansion |
 | `DEVICE` | `cpu` | Device for the models, `cpu` or `cuda` |
@@ -267,68 +153,23 @@ docker-compose up -d
 ## Project Structure
 
 ```
-tebei/
-├── app/
-│   ├── main.py                  # FastAPI app entry point; model preloading; rate limiter
-│   ├── core/
-│   │   ├── config.py            # Pydantic settings (env vars → typed Python)
-│   │   ├── pipeline_config.py   # Search components and image models to choose from
-│   │   └── rate_limit.py        # Shared per-IP rate limiter
-│   ├── models/
-│   │   └── schemas.py           # Pydantic request/response schemas
-│   ├── api/routes/
-│   │   ├── search.py            # GET/POST endpoints: text search, image search,
-│   │   │                        #   suggestions, autocomplete
-│   │   └── upload.py            # POST /api/upload/image
-│   └── services/
-│       ├── search_pipeline.py   # Full search: translate → expand → fuse → rerank
-│       ├── image_encoder.py     # Embeds photos and texts with an image model
-│       ├── image_index.py       # FAISS index with the model it was built for
-│       ├── caption_store.py     # Captions and BM25 index
-│       ├── ranking.py           # RRF fusion and Rocchio PRF
-│       ├── reranker.py          # Cross-encoder (ms-marco-MiniLM-L6-v2)
-│       ├── query_preparation.py # Translation and LLM descriptions (Gemini)
-│       └── suggestions.py       # Popular terms and Patricia tree autocomplete
-├── app/static/
-│   ├── css/style.css            # Dark-theme UI styles
-│   └── js/app.js                # Vanilla JS: search, upload, autocomplete, modal
-├── app/templates/
-│   └── index.html               # Jinja2 template (single-page UI)
-├── app/public/
-│   └── tebei-logo.png
-├── scripts/
-│   └── build_index.py           # Embeds all photos with an image model and
-│                                #   saves the FAISS index
-├── evaluation/                  # Search quality evaluation, see docs/evaluation.md
-├── docs/
-│   ├── evaluation.md
-│   ├── text-search-pipeline.svg
-│   └── image-search-pipeline.svg
-├── tests/
-│   ├── conftest.py              # Small temporary dataset and stand-in models
-│   ├── test_build_index.py
-│   ├── test_pipeline.py
-│   ├── test_query_preparation.py
-│   ├── test_search.py
-│   └── test_upload.py
-├── data/
-│   ├── raw/                     # Dataset files (gitignored)
-│   │   ├── Images/              # ~31k .jpg files
-│   │   └── captions.txt         # CSV: image_name, comment (5 rows per image)
-│   └── index/                   # Built by build_index.py (gitignored)
-│       └── clip/                # One directory per image model
-│           ├── image_index.faiss  # FAISS IndexFlatIP (512-dim, ~31k vectors)
-│           └── metadata.json      # Model, revision, and ordered image filenames
-├── .env.example                 # Environment variable template
-├── Dockerfile
-├── docker-compose.yml
-├── Makefile
-├── requirements.txt
-├── constraints.txt              # Exact versions of all packages
-└── pyproject.toml               # Ruff linter config
+app/
+  main.py                  FastAPI app, loads the models at startup
+  core/                    settings and rate limiter
+  api/routes/              search and upload endpoints
+  services/
+    search_pipeline.py     translate, embed, and search
+    translation.py         language check and Indonesian to English model
+    image_encoder.py       SigLIP 2 embeddings of photos and texts
+    image_index.py         FAISS index and the model it was built with
+    caption_store.py       captions shown with the photos
+    query_expansion.py     optional Gemini descriptions
+    suggestions.py         popular terms and autocomplete
+  static/, templates/      web page
+scripts/build_index.py     embeds all photos and saves the index
+evaluation/                query sets, metrics, scoring, and saved results
+tests/                     tests with a small dataset and stand-in models
 ```
-
----
 
 ## API Reference
 
@@ -354,7 +195,7 @@ Search images using a natural language query.
   "results": [
     {
       "image_id": "3637013_4d4b3c7c2a.jpg",
-      "score": 0.4821,
+      "score": 0.1482,
       "caption": "A brown dog runs across a sandy beach.",
       "image_url": "/images/3637013_4d4b3c7c2a.jpg"
     }
@@ -408,7 +249,7 @@ Returns autocomplete completions for the given prefix using the Patricia tree.
 
 ### `POST /api/upload/image`
 
-Upload a new image with a caption. The image is encoded with CLIP and searchable by content and caption immediately. A blank caption or an unreadable image returns 400.
+Upload a new image with a caption. The photo is searchable by its content immediately. A blank caption or an unreadable image returns 400.
 
 **Request body** (`multipart/form-data`):
 | Field | Type | Description |
@@ -478,28 +319,35 @@ make build-index  # Encode the photos and build the FAISS index
 
 ## Design Decisions
 
-**Single CLIP model for text and images.** CLIP's key property is that it maps both modalities into the same embedding space. Using one `clip-ViT-B-32` model for all encoding halves GPU/CPU memory usage compared to running separate models (~600 MB vs ~1.2 GB).
+**One model instead of a pipeline.** SigLIP 2 alone scored as well as every larger
+combination that was fast enough. It also ignores captions, so photos without any
+are found equally well.
 
-**IndexFlatIP over HNSW.** FAISS `IndexFlatIP` performs exact inner-product search. Because all embeddings are L2-normalized before insertion, inner product equals cosine similarity. For a corpus of ~31k vectors (a manageable size), exact search guarantees 100% recall and keeps the scores readable as similarities. Each index records the model it was built with, and an index of another model is refused at startup.
+**Exact search.** With about 31,000 vectors, comparing all of them is fast enough,
+so an approximate index would only add errors. The index records the model it was
+built with, and the app refuses an index of another model.
 
-**Negative feedback in Rocchio.** Standard Rocchio uses only positive pseudo-relevance feedback. Adding negative feedback (`GAMMA × mean(bottom-K vectors)`) pushes the refined query vector away from visually dissimilar images. Its effect on search quality has not been measured yet.
-
-**LRU cache on Gemini calls.** Since LLM expansion is the slowest step (~1–2 s), the same query string always produces the same prompt and near-identical output. Caching with `lru_cache(maxsize=256)` eliminates redundant API calls for repeated or popular queries.
-
-**Cross-encoder fallback.** If the top cross-encoder score falls below 0.1 (sigmoid-transformed), all candidates are weak matches, so the system returns the RRF-fused ranking instead.
-
-**Patricia tree for autocomplete.** A compressed trie stores only the branching nodes, reducing memory compared to a full trie. Prefix lookup is O(k) where k is the query length, independent of the corpus size.
-
----
+**Local translation.** The course version read Google Translate's web page, which
+refused all 100 requests in the evaluation. The local model needs no key and cannot
+be blocked.
 
 ## Known Limitations
 
-- **Caption dependency.** The cross-encoder only reads captions. Images with short or missing captions may rank lower regardless of visual relevance. Query expansion and CLIP semantic search partially compensate, but caption quality is a hard constraint.
-- **LLM availability.** Query expansion depends on the Gemini API. If the API is unreachable or the key is missing, search continues without expansion. Failed calls are logged as warnings.
-- **English-only CLIP.** The underlying CLIP model was trained primarily on English text. Translation is applied before encoding, but translation errors can propagate to retrieval quality. If translation fails, the original query is searched and a warning is logged.
-- **In-process BM25.** `rank-bm25` runs in memory and is rebuilt after every upload. A production system would benefit from proper stemming, an inverted index on disk, and support for phrase queries.
-- **Index rebuild required.** Switching the FAISS index type or changing the dataset requires re-running `scripts.build_index`. The upload endpoint supports incremental insertion for new images only.
+- Translation only covers Indonesian. Other languages are treated as Indonesian.
+- Very short Indonesian queries can be translated oddly. Words that also exist in
+  English captions, such as "air" (water), are not translated.
+- The caption of an uploaded photo is shown but does not affect the search.
+- The Indonesian evaluation queries are translated captions, not queries that
+  people typed.
+- Behavior with many simultaneous users has not been measured.
 
+## Team
+
+| Name | NPM |
+|---|---|
+| Muhammad Hafiz | 2206082732 |
+| Ratu Nadya Anjania | 2206029752 |
+| Wahyu Hidayat | 2206081894 |
 
 ---
 

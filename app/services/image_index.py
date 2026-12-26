@@ -6,50 +6,49 @@ from pathlib import Path
 import faiss
 import numpy as np
 
-from app.core.pipeline_config import IMAGE_MODELS
+from app.services.image_encoder import IMAGE_MODEL, IMAGE_MODEL_REVISION
 
 Hits = list[tuple[str, float]]
 
 
 class ImageIndex:
-    """Exact nearest-neighbour index over the photo embeddings of one model.
+    """Exact nearest-neighbour index over the photo embeddings.
 
     The vectors are L2-normalised, so the inner product is the cosine similarity.
-    Each model has its own directory. The metadata names the model and its
-    revision, because embeddings of different models must never be compared.
+    The metadata names the model and its revision, because embeddings of
+    different models must never be compared.
     """
 
-    def __init__(self, directory: Path, model_name: str):
-        self.model_name = model_name
+    def __init__(self, directory: str | Path):
         self.image_ids: list[str] = []
         self._vectors: faiss.IndexFlatIP | None = None
-        self._vectors_path = directory / "image_index.faiss"
-        self._metadata_path = directory / "metadata.json"
+        self._vectors_path = Path(directory) / "image_index.faiss"
+        self._metadata_path = Path(directory) / "metadata.json"
         # FAISS cannot search while vectors are being added.
         self._lock = threading.RLock()
 
     @classmethod
-    def load(cls, root: str | Path, model_name: str) -> "ImageIndex":
-        """Load the index of a model, or return an empty one if none was built.
+    def load(cls, directory: str | Path) -> "ImageIndex":
+        """Load a saved index, or return an empty one if none was built.
 
         Raises:
             RuntimeError: if the saved index is incomplete or belongs to another model.
         """
-        index = cls(Path(root) / model_name, model_name)
+        index = cls(directory)
         if not index.exists():
             return index
         metadata = json.loads(index._metadata_path.read_text(encoding="utf-8"))
         vectors = faiss.read_index(str(index._vectors_path))
         usable = (
-            metadata["model"] == IMAGE_MODELS[model_name].repository
-            and metadata["revision"] == IMAGE_MODELS[model_name].revision
+            metadata["model"] == IMAGE_MODEL
+            and metadata["revision"] == IMAGE_MODEL_REVISION
             and vectors.metric_type == faiss.METRIC_INNER_PRODUCT
             and vectors.ntotal == len(metadata["image_ids"])
         )
         if not usable:
             raise RuntimeError(
-                f"{index._vectors_path} does not fit {model_name}. "
-                f"Run: python -m scripts.build_index --model {model_name}"
+                f"{index._vectors_path} does not fit {IMAGE_MODEL}. "
+                "Move it away and run: python -m scripts.build_index"
             )
         index._vectors = vectors
         index.image_ids = metadata["image_ids"]
@@ -74,10 +73,9 @@ class ImageIndex:
 
     def _save(self) -> None:
         """Write the vectors and then the metadata, replacing each file in one step."""
-        spec = IMAGE_MODELS[self.model_name]
         metadata = {
-            "model": spec.repository,
-            "revision": spec.revision,
+            "model": IMAGE_MODEL,
+            "revision": IMAGE_MODEL_REVISION,
             "image_ids": self.image_ids,
         }
         self._vectors_path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,10 +96,3 @@ class ImageIndex:
                 (self.image_ids[position], float(score))
                 for position, score in zip(positions[0], scores[0])
             ]
-
-    def centroid(self, embedding: np.ndarray, count: int) -> np.ndarray:
-        """Return the mean vector of the ``count`` photos closest to ``embedding``."""
-        with self._lock:
-            _, positions = self._vectors.search(embedding, min(count, len(self)))
-            vectors = [self._vectors.reconstruct(int(position)) for position in positions[0]]
-        return np.mean(vectors, axis=0, keepdims=True)

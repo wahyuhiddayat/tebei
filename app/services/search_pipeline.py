@@ -1,3 +1,4 @@
+import itertools
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -6,63 +7,40 @@ import numpy as np
 from PIL import Image
 
 from app.core.config import Settings
-from app.core.pipeline_config import PipelineConfig
 from app.services.caption_store import CaptionStore
 from app.services.image_encoder import ImageEncoder
 from app.services.image_index import Hits, ImageIndex
-from app.services.query_preparation import create_gemini_describer, translate_to_english
-from app.services.ranking import fuse_rankings, refine_with_feedback
-from app.services.reranker import Reranker
+from app.services.query_expansion import create_gemini_describer
+from app.services.translation import EnglishDetector, QueryTranslator
 
 logger = logging.getLogger(__name__)
-
-# Each retriever returns this many times the requested results, for fusion and reranking.
-CANDIDATE_FACTOR = 3
-# Below this score no caption answers the query, so the fused order is kept.
-MIN_RERANKER_SCORE = 0.1
 
 
 @dataclass
 class SearchPipeline:
-    """Finds photos for a text or a photo with the components in ``config``.
+    """Finds photos for a text or a photo by the similarity of their embeddings.
 
     Attributes:
-        config: which components are active.
-        captions: photo captions and their BM25 index.
-        encoder, index: the image model and its photo embeddings, if one is active.
-        reranker: the cross-encoder, if it is active.
+        captions: the captions shown with the photos.
+        encoder: the model that embeds photos and texts into one space.
+        index: the embeddings of all photos.
         translate: turns a query into English.
-        describe: writes extra photo descriptions for a query.
+        describe: writes extra photo descriptions for a query, if it is set.
     """
 
-    config: PipelineConfig
     captions: CaptionStore
-    encoder: ImageEncoder | None = None
-    index: ImageIndex | None = None
-    reranker: Reranker | None = None
-    translate: Callable[[str], str] | None = None
+    encoder: ImageEncoder
+    index: ImageIndex
+    translate: Callable[[str], str]
     describe: Callable[[str], list[str]] | None = None
 
     def search_text(self, query: str, top_k: int = 12) -> Hits:
         """Return the photos that best match a text, best first."""
-        if self.translate:
-            query = self.translate(query)
-        depth = top_k * CANDIDATE_FACTOR
-        rankings = []
-        if self.config.image_model:
-            rankings.append(self._search_embedding(self._embed_query(query), depth))
-        if self.config.bm25:
-            rankings.append(self.captions.search(query, depth))
-        candidates = fuse_rankings(rankings)
-        if self.config.reranker:
-            reranked = self.reranker.rerank(query, candidates, self.captions.captions)
-            if reranked and reranked[0][1] >= MIN_RERANKER_SCORE:
-                candidates = reranked
-        return candidates[:top_k]
+        return self.index.search(self._embed_query(self.translate(query)), top_k)
 
     def search_image(self, photo: Image.Image, top_k: int = 12) -> Hits:
         """Return the photos that look most like ``photo``, best first."""
-        return self._search_embedding(self.encoder.encode_images([photo]), top_k)
+        return self.index.search(self.encoder.encode_images([photo]), top_k)
 
     def _embed_query(self, query: str) -> np.ndarray:
         """Embed a query, averaged with its generated descriptions if there are any."""
@@ -71,30 +49,19 @@ class SearchPipeline:
         mean = embeddings.mean(axis=0, keepdims=True)
         return mean / np.linalg.norm(mean)
 
-    def _search_embedding(self, embedding: np.ndarray, limit: int) -> Hits:
-        """Search the image index, after Rocchio feedback if it is active."""
-        if self.config.rocchio:
-            embedding = refine_with_feedback(embedding, self.index)
-        return self.index.search(embedding, limit)
 
-
-def load_pipeline(config: PipelineConfig, settings: Settings) -> SearchPipeline:
-    """Load the models and indexes that ``config`` needs."""
-    logger.info("Loading pipeline %s on %s", config.name, settings.DEVICE)
-    pipeline = SearchPipeline(config, CaptionStore(settings.CAPTIONS_FILE))
-    if config.image_model:
-        pipeline.index = ImageIndex.load(settings.INDEX_DIR, config.image_model)
-        pipeline.encoder = ImageEncoder(config.image_model, settings.DEVICE)
-        logger.info("Image index has %d photos", len(pipeline.index))
-    if config.reranker:
-        pipeline.reranker = Reranker(settings.DEVICE)
-    return pipeline
-
-
-def load_app_pipeline(settings: Settings) -> SearchPipeline:
-    """Load the pipeline of the web app, with translation and query expansion."""
-    pipeline = load_pipeline(PipelineConfig(), settings)
-    pipeline.translate = translate_to_english
-    if settings.GEMINI_API_KEY:
-        pipeline.describe = create_gemini_describer(settings.GEMINI_API_KEY)
-    return pipeline
+def load_pipeline(settings: Settings) -> SearchPipeline:
+    """Load the models, captions, and photo index. Gemini needs an API key."""
+    captions = CaptionStore(settings.CAPTIONS_FILE)
+    index = ImageIndex.load(settings.INDEX_DIR)
+    logger.info("Image index has %d photos, loading models on %s", len(index), settings.DEVICE)
+    detector = EnglishDetector(itertools.chain.from_iterable(captions.captions.values()))
+    return SearchPipeline(
+        captions=captions,
+        encoder=ImageEncoder(settings.DEVICE),
+        index=index,
+        translate=QueryTranslator(detector, settings.DEVICE).to_english,
+        describe=(
+            create_gemini_describer(settings.GEMINI_API_KEY) if settings.GEMINI_API_KEY else None
+        ),
+    )

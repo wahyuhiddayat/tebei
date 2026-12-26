@@ -30,8 +30,8 @@ def stand_in_model(monkeypatch):
 
 
 def test_built_index_scores_an_identical_photo_as_one(settings):
-    build_index.build_index(settings, "laion")
-    index = ImageIndex.load(settings.INDEX_DIR, "laion")
+    build_index.build_index(settings)
+    index = ImageIndex.load(settings.INDEX_DIR)
     photo = np.asarray(Image.open(Path(settings.IMAGES_DIR) / "cat.png"))
     hits = index.search(PixelEncoder().encode_pixels(torch.tensor(photo[None]).float()), 3)
     assert hits[0][0] == "cat.png"
@@ -42,11 +42,11 @@ def test_built_index_scores_an_identical_photo_as_one(settings):
 def test_unreadable_photo_stops_the_build(settings):
     (Path(settings.IMAGES_DIR) / "broken.jpg").write_bytes(b"not a photo")
     with pytest.raises(InvalidImageError):
-        build_index.build_index(settings, "clip")
-    assert len(ImageIndex.load(settings.INDEX_DIR, "clip")) == 0
+        build_index.build_index(settings)
+    assert len(ImageIndex.load(settings.INDEX_DIR)) == 0
 
 
 def test_existing_index_is_not_replaced(settings):
-    build_index.build_index(settings, "clip")
+    build_index.build_index(settings)
     with pytest.raises(FileExistsError):
-        build_index.build_index(settings, "clip")
+        build_index.build_index(settings)

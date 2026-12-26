@@ -536,22 +536,6 @@ button[id$="-btn"]:disabled {
   overflow: hidden;
 }
 
-.card-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: rgba(255,255,255,0.88);
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.18rem 0.48rem;
-  border-radius: 99px;
-  border: 1px solid rgba(255,255,255,0.12);
-  letter-spacing: 0.03em;
-}
-
 /* ── Load more ──────────────────────────────────────── */
 .load-more-wrap {
   display: flex;

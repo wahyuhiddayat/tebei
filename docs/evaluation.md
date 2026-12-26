@@ -1,7 +1,7 @@
 # Search Evaluation
 
-The evaluation decides which search components tebei keeps. It scores every
-possible combination of them on the same queries, as equals. No component is
+The evaluation decided which search components tebei keeps. It scored every
+possible combination of them on the same queries, as equals. No component was
 assumed to be part of the best system.
 
 ## Compared Systems
@@ -46,40 +46,48 @@ This rule was set before the 26 combinations were compared. The 1-second and
 4. Choose the one with the fewest components, then the one with the higher score.
 5. Score it once on the test queries, together with the course version.
 
-## Commands
+## Results
 
-On a rented Linux GPU machine, from the repository root:
+[summary.md](../evaluation/results/59681c23/summary.md) has all tables. The JSON
+files next to it hold the scores, search times, and rank of every query, and
+`environment.json` holds the machine and package versions.
+
+The rule selected SigLIP 2 alone. On the test queries it reached 74.8% Recall@10,
+against 47.7% for the course version.
+
+## Indonesian Queries
+
+The 1,000 development queries were translated to Indonesian by an AI model and
+revised by hand (`evaluation/indonesian_queries.csv`). With SigLIP 2:
+
+| Query | Recall@1 | Recall@10 |
+|---|---|---|
+| Original English | 39.2% | 71.0% |
+| Indonesian, translated by `opus-mt-id-en` | 31.4% | 61.4% |
+| Indonesian, not translated | 22.7% | 52.0% |
+
+The local model adds 9.4 points (95% interval 6.5 to 12.3) and takes up to 0.55
+seconds per query (p95, 4 CPU threads). Google Translate refused all 100 requests,
+so its quality could not be measured.
+
+## Repeating the Comparison
+
+The removed components and the comparison tools are in commit `5194071`. Its
+`docs/evaluation.md` explains how to run them on a rented GPU machine:
 
 ```bash
-evaluation/run_on_gpu_machine.sh rehearse   # every job with 5 queries, finds errors early
-evaluation/run_on_gpu_machine.sh compare    # the real comparison
-evaluation/run_on_gpu_machine.sh final --system bm25+clip   # the selected system
+git checkout 5194071
 ```
 
-The script installs the pinned packages, downloads the photos, and checks them
-against `data/raw/photo-checksums.txt`, which
-`python -m evaluation.check_photos save` creates. The code must be committed.
+The current code can be scored on the same queries:
 
-## Logs and Restarts
+```bash
+python -m evaluation.score_search --baseline evaluation/results/59681c23/text/siglip2.json
+python -m evaluation.score_search --indonesian
+```
 
-Results are saved in `evaluation/results/<version>/`:
-
-| File | Content |
-|---|---|
-| `experiment.log` | phases, starts, scores, failures, and a status every 30 seconds |
-| `logs/<group>-<system>.log` | full output of one run, with progress |
-| `<group>/<system>.json` | scores, search times, and the rank of every query |
-| `environment.json` | commit, machine, model revisions, and package versions |
-| `summary.md` | tables, component effects, and the selected system |
-
-Run the same command again after a stop or a fix. Finished runs are skipped. The
-version is a fingerprint of the code that affects scores, so a fix to that code
-starts a new directory and repeats every run. After a fix to the image encoding,
-also delete the affected directory in `data/index/`.
-
-The experiment stops by itself after three failed runs in a phase, if a model
-finds almost nothing, or if BM25 or BM25 with CLIP no longer reach their scores
-from 24 December 2026.
+After the cleanup, all 1,000 English development queries and the first 200
+Indonesian ones returned the target photo at the same rank as in the comparison.
 
 ## Limits
 

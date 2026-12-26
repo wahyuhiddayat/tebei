@@ -7,7 +7,6 @@ from httpx import ASGITransport, AsyncClient
 from PIL import Image
 
 from app.core.config import Settings
-from app.core.pipeline_config import PipelineConfig
 from app.core.rate_limit import limiter
 from app.main import create_app
 from app.services.caption_store import CaptionStore
@@ -41,19 +40,6 @@ class FakeImageEncoder:
         return unit_rows([np.random.default_rng(sum(map(ord, t))).normal(size=48) for t in texts])
 
 
-class FakeReranker:
-    """Stands in for the cross-encoder. The score is the share of query words found."""
-
-    def rerank(self, query, candidates, captions):
-        """Return the candidates by the number of words shared with their captions."""
-        words = set(query.lower().split())
-        scored = [
-            (image_id, len(words & set(" ".join(captions[image_id]).lower().split())) / max(1, len(words)))
-            for image_id, _ in candidates
-        ]
-        return sorted(scored, key=lambda hit: hit[1], reverse=True)
-
-
 @pytest.fixture
 def settings(tmp_path) -> Settings:
     """Write a three-photo dataset and return settings that point at it."""
@@ -76,26 +62,14 @@ def settings(tmp_path) -> Settings:
 
 
 @pytest.fixture
-def make_pipeline(settings):
-    """Return a function that builds a pipeline with stand-in models from a config name."""
+def pipeline(settings) -> SearchPipeline:
+    """Return a pipeline with a stand-in image model and no translation."""
     encoder = FakeImageEncoder()
-    index = ImageIndex(Path(settings.INDEX_DIR) / "clip", "clip")
+    index = ImageIndex(settings.INDEX_DIR)
     photos = [Image.open(Path(settings.IMAGES_DIR) / image_id) for image_id in CAPTIONS]
     index.add(encoder.encode_images(photos), list(CAPTIONS))
-
-    def build(name: str) -> SearchPipeline:
-        """Build the pipeline that ``name`` describes."""
-        captions = CaptionStore(settings.CAPTIONS_FILE)
-        config = PipelineConfig.from_name(name)
-        return SearchPipeline(config, captions, encoder, index, FakeReranker())
-
-    return build
-
-
-@pytest.fixture
-def pipeline(make_pipeline) -> SearchPipeline:
-    """Return a pipeline with every component."""
-    return make_pipeline("bm25+clip+rocchio+reranker")
+    captions = CaptionStore(settings.CAPTIONS_FILE)
+    return SearchPipeline(captions, encoder, index, translate=lambda query: query)
 
 
 @pytest.fixture

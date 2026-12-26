@@ -6,7 +6,9 @@ import torch
 from PIL import Image, UnidentifiedImageError
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer, BaseImageProcessor
 
-from app.core.pipeline_config import IMAGE_MODELS
+IMAGE_MODEL = "google/siglip2-base-patch16-224"
+IMAGE_MODEL_REVISION = "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+TEXT_LENGTH = 64  # tokens
 
 
 class InvalidImageError(ValueError):
@@ -31,37 +33,32 @@ def preprocess(processor: BaseImageProcessor, images: list[Image.Image]) -> torc
 
 
 class ImageEncoder:
-    """Embeds photos and texts with one of the models in ``IMAGE_MODELS``.
+    """Embeds photos and texts into one space with SigLIP 2.
 
     All embeddings are L2-normalised, so their inner product is the cosine
     similarity. ``processor`` turns photos into model input and is public so that
     the index builder can run it in worker processes.
     """
 
-    def __init__(self, model_name: str, device: str = "cpu"):
-        self.model_name = model_name
+    def __init__(self, device: str = "cpu"):
         self._device = device
-        self._spec = IMAGE_MODELS[model_name]
-        source = {"revision": self._spec.revision, "subfolder": self._spec.subfolder}
-        self._tokenizer = AutoTokenizer.from_pretrained(self._spec.repository, **source)
+        source = {"revision": IMAGE_MODEL_REVISION}
+        self._tokenizer = AutoTokenizer.from_pretrained(IMAGE_MODEL, **source)
         # The fast processor resizes slightly differently from the original one.
-        self.processor = AutoImageProcessor.from_pretrained(
-            self._spec.repository, use_fast=False, **source
-        )
-        self._model = AutoModel.from_pretrained(self._spec.repository, **source).to(device).eval()
+        self.processor = AutoImageProcessor.from_pretrained(IMAGE_MODEL, use_fast=False, **source)
+        self._model = AutoModel.from_pretrained(IMAGE_MODEL, **source).to(device).eval()
         # Requests run in several threads, and the tokenizer cannot be shared.
         self._lock = threading.Lock()
 
     def encode_texts(self, texts: list[str]) -> np.ndarray:
         """Return one unit vector per text."""
-        if self._spec.lowercase:
-            texts = [text.lower() for text in texts]
         with self._lock, torch.inference_mode():
             tokens = self._tokenizer(
-                texts,
-                padding="max_length" if self._spec.pad_to_length else True,
+                # SigLIP 2 was trained on lowercase texts, all padded to this length.
+                [text.lower() for text in texts],
+                padding="max_length",
                 truncation=True,
-                max_length=self._spec.text_length,
+                max_length=TEXT_LENGTH,
                 return_tensors="pt",
             )
             return self._normalise(self._model.get_text_features(**tokens.to(self._device)))

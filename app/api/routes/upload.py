@@ -19,7 +19,7 @@ def upload_image(
 ):
     """Upload a new image with a caption and insert it into the live index.
 
-    The photo and its caption are saved to disk and searchable immediately.
+    The photo is searchable by its content immediately. The caption is shown with it.
 
     Raises:
         413: if the file exceeds ``MAX_UPLOAD_SIZE`` (default 5 MB).

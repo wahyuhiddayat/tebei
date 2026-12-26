@@ -35,13 +35,6 @@ def test_leaked_query_is_reported():
         check_no_leakage(CAPTIONS, CAPTIONS, [Query("0.jpg", 0)])
 
 
-def test_partial_coverage_removes_whole_photos_consistently():
-    corpus = build_corpus(CAPTIONS, [], caption_coverage=0.5)
-    uncaptioned = {image_id for image_id, texts in corpus.items() if not texts}
-    assert 70 < len(uncaptioned) < 130
-    assert corpus == build_corpus(CAPTIONS, [], caption_coverage=0.5)
-
-
 def test_written_captions_can_be_read_back(tmp_path):
     captions = {"a.jpg": ['Two dogs , one says "hi"', "second"]}
     write_captions(captions, tmp_path / "new" / "captions.txt")

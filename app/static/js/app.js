@@ -60,8 +60,7 @@ function clearResults() {
   clearStatus();
 }
 
-function renderCard({ image_id, image_url, score, caption }, index = 0) {
-  const pct = Math.round(score * 100);
+function renderCard({ image_url, caption }, index = 0) {
   const card = document.createElement("div");
   card.className = "card";
   card.style.animationDelay = `${index * 35}ms`;
@@ -71,7 +70,6 @@ function renderCard({ image_id, image_url, score, caption }, index = 0) {
       <div class="card-overlay">
         <p class="card-caption">${escapeHtml(caption || "")}</p>
       </div>
-      <span class="card-badge">${pct}%</span>
     </div>`;
   card.addEventListener("click", () => openModal(image_url, caption));
   return card;

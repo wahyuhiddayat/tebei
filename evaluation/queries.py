@@ -74,9 +74,7 @@ def _stable_number(purpose: str, image_id: str) -> int:
     return int(hashlib.sha256(f"{SEED}:{purpose}:{image_id}".encode()).hexdigest(), 16)
 
 
-def build_corpus(
-    captions: Captions, queries: Iterable[Query], caption_coverage: float = 1.0
-) -> Captions:
+def build_corpus(captions: Captions, queries: Iterable[Query]) -> Captions:
     """Return the captions a system may index.
 
     Every image loses one caption, so a missing caption does not reveal which
@@ -85,14 +83,10 @@ def build_corpus(
     Args:
         captions: all captions per image.
         queries: the development and test queries.
-        caption_coverage: share of images that keep captions. The others keep none.
     """
     query_index = {query.image_id: query.caption_index for query in queries}
     corpus = {}
     for image_id, texts in captions.items():
-        if _stable_number("coverage", image_id) % 1000 >= caption_coverage * 1000:
-            corpus[image_id] = []
-            continue
         fallback = _stable_number("held-out", image_id) % len(texts)
         held_out = _normalise(texts[query_index.get(image_id, fallback)])
         corpus[image_id] = [text for text in texts if text and _normalise(text) != held_out]

@@ -9,8 +9,7 @@ from torch.utils.data import DataLoader, Dataset
 from transformers import BaseImageProcessor
 
 from app.core.config import IMAGE_EXTENSIONS, Settings
-from app.core.pipeline_config import IMAGE_MODELS
-from app.services.image_encoder import ImageEncoder, open_image, preprocess
+from app.services.image_encoder import IMAGE_MODEL, ImageEncoder, open_image, preprocess
 from app.services.image_index import ImageIndex
 
 BATCH_SIZE = 64
@@ -40,27 +39,26 @@ class PhotoFiles(Dataset):
         return preprocess(self._processor, [photo])[0]
 
 
-def build_index(settings: Settings, model_name: str, workers: int = 0) -> ImageIndex:
-    """Embed every photo in the image directory and save the index of one model.
+def build_index(settings: Settings, workers: int = 0) -> ImageIndex:
+    """Embed every photo in the image directory and save the search index.
 
     Args:
-        settings: where the photos and indexes are, and which device to use.
-        model_name: a key of ``IMAGE_MODELS``.
+        settings: where the photos and the index are, and which device to use.
         workers: number of processes that read photos. 0 reads them in this process.
 
     Raises:
-        FileExistsError: if the model already has an index.
+        FileExistsError: if there already is an index.
     """
-    index = ImageIndex(Path(settings.INDEX_DIR) / model_name, model_name)
+    index = ImageIndex(settings.INDEX_DIR)
     if index.exists():
-        raise FileExistsError(f"{model_name} already has an index in {settings.INDEX_DIR}")
+        raise FileExistsError(f"{settings.INDEX_DIR} already has an index")
     paths = sorted(
         path
         for path in Path(settings.IMAGES_DIR).iterdir()
         if path.suffix.lower() in IMAGE_EXTENSIONS
     )
-    logger.info("Encoding %d photos with %s on %s", len(paths), model_name, settings.DEVICE)
-    encoder = ImageEncoder(model_name, settings.DEVICE)
+    logger.info("Encoding %d photos with %s on %s", len(paths), IMAGE_MODEL, settings.DEVICE)
+    encoder = ImageEncoder(settings.DEVICE)
     batches = DataLoader(
         PhotoFiles(paths, encoder.processor), batch_size=BATCH_SIZE, num_workers=workers
     )
@@ -78,13 +76,12 @@ def build_index(settings: Settings, model_name: str, workers: int = 0) -> ImageI
 
 
 def main() -> None:
-    """Embed all photos with an image model and save the search index."""
+    """Embed all photos and save the search index."""
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--model", choices=IMAGE_MODELS, default="clip")
     parser.add_argument("--workers", type=int, default=0, help="processes that read photos")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    build_index(Settings(), args.model, args.workers)
+    build_index(Settings(), args.workers)
 
 
 if __name__ == "__main__":

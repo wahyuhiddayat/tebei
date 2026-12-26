@@ -12,16 +12,14 @@ async def upload(client, content: bytes, caption: str = "A zebra."):
     )
 
 
-async def test_uploaded_photo_is_searchable_by_caption_and_by_photo(
-    client, settings, pipeline
-):
+async def test_uploaded_photo_is_searchable_and_keeps_its_caption(client, settings):
     photo = png((250, 250, 10))
     image_id = (await upload(client, photo)).json()["image_id"]
 
-    assert pipeline.captions.search("zebra", 1)[0][0] == image_id
     response = await client.post("/api/search/image", files={"image": ("same.png", photo)})
-    assert response.json()["results"][0]["image_id"] == image_id
-    assert ImageIndex.load(settings.INDEX_DIR, "clip").image_ids[-1] == image_id
+    best = response.json()["results"][0]
+    assert (best["image_id"], best["caption"]) == (image_id, "A zebra.")
+    assert ImageIndex.load(settings.INDEX_DIR).image_ids[-1] == image_id
     with open(settings.CAPTIONS_FILE, newline="", encoding="utf-8") as captions_file:
         assert list(csv.reader(captions_file))[-1] == [image_id, "A zebra."]
 

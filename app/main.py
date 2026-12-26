@@ -12,7 +12,7 @@ from slowapi.errors import RateLimitExceeded
 from app.api.routes import search, upload
 from app.core.config import Settings
 from app.core.rate_limit import limiter
-from app.services.search_pipeline import load_app_pipeline
+from app.services.search_pipeline import load_pipeline
 from app.services.suggestions import SearchSuggestions
 
 templates = Jinja2Templates(directory="app/templates")
@@ -21,7 +21,7 @@ templates = Jinja2Templates(directory="app/templates")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load the models and indexes at startup, so the first request is not slow."""
-    app.state.pipeline = load_app_pipeline(app.state.settings)
+    app.state.pipeline = load_pipeline(app.state.settings)
     captions = app.state.pipeline.captions.captions
     app.state.suggestions = SearchSuggestions(itertools.chain.from_iterable(captions.values()))
     yield
