@@ -6,6 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
 ![SigLIP 2](https://img.shields.io/badge/SigLIP_2-base-purple)
 ![FAISS](https://img.shields.io/badge/FAISS-IndexFlatIP-orange)
+[![CI](https://github.com/wahyuhiddayat/tebei/actions/workflows/ci.yml/badge.svg)](https://github.com/wahyuhiddayat/tebei/actions/workflows/ci.yml)
 
 tebei was built by three students for the Information Retrieval course at
 Universitas Indonesia (2025/2026). The course version combined CLIP, BM25,
@@ -144,7 +145,9 @@ orchestrator such as Kubernetes. The project is not deployed publicly.
 
 ### Prerequisites
 
-- Python 3.11+ (for local dev) or Docker
+- Python 3.11. PyTorch 2.4.1 has no packages for 3.13 and later
+- About 10 GB of disk space for the photos, models, and packages
+- Docker, only for the scaled setup
 - Flickr30k dataset ([Kaggle](https://www.kaggle.com/datasets/srinivasac/flickr30k-dataset))
 - Gemini API key from [Google AI Studio](https://aistudio.google.com/) *(optional)*
 
@@ -152,9 +155,9 @@ orchestrator such as Kubernetes. The project is not deployed publicly.
 
 ```bash
 # 1. Clone and create virtual environment
-git clone <repo-url>
+git clone https://github.com/wahyuhiddayat/tebei.git
 cd tebei
-python3 -m venv env
+python3.11 -m venv env
 source env/bin/activate        # Windows: env\Scripts\activate
 
 # 2. Install dependencies
@@ -163,14 +166,15 @@ playwright install --only-shell chromium   # for the browser tests
 
 # 3. Place the dataset
 mkdir -p data/raw/Images
-# Copy all .jpg images to data/raw/Images/
-# Copy captions.txt to data/raw/captions.txt
+# Copy the 31,783 .jpg files of the Kaggle download to data/raw/Images/
+# Copy its captions.txt to data/raw/captions.txt
 
 # 4. Configure environment
 cp .env.example .env
 # GEMINI_API_KEY is optional
 
-# 5. Build the FAISS index (runs once, slow without DEVICE=cuda)
+# 5. Build the FAISS index. This runs once and downloads SigLIP 2 (1.5 GB).
+#    It is slow without a GPU, which DEVICE=cuda in .env selects.
 python -m scripts.build_index
 
 # 6. Start the development server (hot-reload)
@@ -395,6 +399,20 @@ docker compose up -d --build
 TEBEI_STACK_URL=http://localhost:8001 pytest tests/integration --noconftest
 ```
 
+### Reproducing the Results
+
+With the dataset and index in place, this scores the app on the 1,000 development
+queries and compares the rank of every query with the saved result:
+
+```bash
+python -m evaluation.score_search --baseline evaluation/results/59681c23/text/siglip2.json
+```
+
+It should report about 71.0% Recall@10. Use `--split test` for the 1,000 test queries
+and `--indonesian` for the Indonesian ones. The comparison of all 26 systems needs
+the removed components, which are in commit `5194071`.
+[docs/evaluation.md](docs/evaluation.md) explains both.
+
 ### Linting
 
 The project uses [ruff](https://docs.astral.sh/ruff/) for fast Python linting.
@@ -446,6 +464,11 @@ For millions of photos, `EXACT_SEARCH=false` switches to its approximate index.
   people typed.
 - The scaled setup shares a folder of photos, so it runs on one machine.
 - Replicas read autocomplete words at startup, so they miss the words of new uploads.
+
+## Course Documents
+
+`tebei-documentation.pdf` and `tebei - Presentation.pdf` are the report and slides
+that were handed in for the course. They describe the course version, not this one.
 
 ## Team
 

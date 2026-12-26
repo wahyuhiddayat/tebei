@@ -1,4 +1,4 @@
-PYTHON = python3
+PYTHON = python3.11
 PIP    = pip
 
 .PHONY: install run test lint build-index stack help
