@@ -55,8 +55,12 @@ def upload_image(
     with open(dest, "wb") as f:
         f.write(image_bytes)
 
-    pipeline.index.add(embedding, [image_id])
-    pipeline.captions.add(image_id, caption)
+    try:
+        pipeline.store.add(image_id, embedding, caption)
+    except Exception:
+        # A photo that no search can find would only take up space.
+        os.remove(dest)
+        raise
 
     return {
         "image_id": image_id,

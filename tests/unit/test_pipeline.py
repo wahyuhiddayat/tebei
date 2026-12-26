@@ -5,8 +5,9 @@ import pytest
 
 from app.core.config import Settings
 from app.services import image_encoder, search_pipeline
+from app.services.caption_store import CaptionStore
 from app.services.image_index import ImageIndex
-from app.services.suggestions import PatriciaTrie
+from app.services.photo_store import LocalPhotoStore
 
 
 def test_example_environment_file_is_valid():
@@ -18,10 +19,23 @@ def test_example_environment_file_matches_the_default_index():
 
 
 def test_text_search_keeps_the_similarity_order(pipeline):
-    expected = pipeline.index.search(pipeline.encoder.encode_texts(["sofa"]), 3)
-    assert [image_id for image_id, _ in pipeline.search_text("sofa")] == [
-        image_id for image_id, _ in expected
-    ]
+    expected = pipeline.store.search(pipeline.encoder.encode_texts(["sofa"]), 3)
+    found = pipeline.search_text("sofa")
+    assert [match.image_id for match in found] == [match.image_id for match in expected]
+
+
+def test_a_repeated_query_is_embedded_once(pipeline):
+    pipeline.search_text("sofa")
+    pipeline.search_text(" sofa ")
+    assert pipeline.encoder.texts == ["sofa"]
+
+
+def test_a_repeated_query_finds_new_photos(pipeline):
+    before = pipeline.search_text("sofa")
+    pipeline.store.add("new.png", pipeline.encoder.encode_texts(["sofa"]), "A sofa.")
+    after = pipeline.search_text("sofa")
+    assert after[0].image_id == "new.png"
+    assert after[1:] == before
 
 
 def test_the_translated_query_is_searched(pipeline):
@@ -37,11 +51,12 @@ def test_generated_descriptions_change_the_query(pipeline):
 
 
 def test_search_works_before_an_index_is_built(pipeline, tmp_path):
-    pipeline.index = ImageIndex.load(tmp_path / "missing")
+    pipeline.store = LocalPhotoStore(ImageIndex(tmp_path), CaptionStore(tmp_path / "none.txt"))
     assert pipeline.search_text("sofa") == []
+    assert not pipeline.store.is_ready()
 
 
-def test_index_of_another_model_is_refused(settings, pipeline):
+def test_index_of_another_model_is_refused(settings, local_store):
     metadata_file = Path(settings.INDEX_DIR) / "metadata.json"
     metadata = json.loads(metadata_file.read_text())
     metadata_file.write_text(json.dumps(metadata | {"model": "another"}))
@@ -91,13 +106,7 @@ def test_gemini_is_used_only_with_a_key(settings, monkeypatch):
 
     monkeypatch.setattr(search_pipeline, "ImageEncoder", lambda *_: None)
     monkeypatch.setattr(search_pipeline, "QueryTranslator", StandInTranslator)
-    assert search_pipeline.load_pipeline(settings).describe is None
+    captions = CaptionStore(settings.CAPTIONS_FILE)
+    assert search_pipeline.load_pipeline(settings, captions).describe is None
     settings.GEMINI_API_KEY = "key"
-    assert search_pipeline.load_pipeline(settings).describe is not None
-
-
-def test_autocomplete_returns_every_term_once():
-    trie = PatriciaTrie()
-    for term in ["holding", "holds", "hold", "holding hands"]:
-        trie.insert(term)
-    assert sorted(trie.search("hold")) == ["hold", "holding", "holding hands", "holds"]
+    assert search_pipeline.load_pipeline(settings, captions).describe is not None

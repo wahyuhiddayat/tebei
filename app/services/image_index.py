@@ -54,6 +54,10 @@ class ImageIndex:
         index.image_ids = metadata["image_ids"]
         return index
 
+    def vectors(self) -> np.ndarray:
+        """Return the embeddings of all photos, in the order of ``image_ids``."""
+        return self._vectors.reconstruct_n(0, len(self))
+
     def exists(self) -> bool:
         """Return whether this index was saved before."""
         return self._metadata_path.exists()

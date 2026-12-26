@@ -3,7 +3,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Upload
 from app.core.rate_limit import limiter
 from app.models.schemas import MAX_TOP_K, SearchRequest, SearchResponse, SearchResult
 from app.services.image_encoder import InvalidImageError, open_image
-from app.services.image_index import Hits
+from app.services.photo_store import PhotoMatch
 from app.services.search_pipeline import SearchPipeline
 
 # The search routes are plain functions so that FastAPI runs them in worker threads.
@@ -11,16 +11,16 @@ from app.services.search_pipeline import SearchPipeline
 router = APIRouter()
 
 
-def build_response(query: str, hits: Hits, pipeline: SearchPipeline) -> SearchResponse:
-    """Add the photo address and first caption to every hit."""
+def build_response(query: str, matches: list[PhotoMatch]) -> SearchResponse:
+    """Add the photo address to every match."""
     results = [
         SearchResult(
-            image_id=image_id,
-            image_url=f"/images/{image_id}",
-            score=round(score, 4),
-            caption=pipeline.captions.first_caption(image_id),
+            image_id=match.image_id,
+            image_url=f"/images/{match.image_id}",
+            score=round(match.score, 4),
+            caption=match.caption,
         )
-        for image_id, score in hits
+        for match in matches
     ]
     return SearchResponse(query=query, results=results, total=len(results))
 
@@ -32,9 +32,9 @@ def text_search(request: Request, search_request: SearchRequest):
 
     Rate-limited to 15 requests per minute per IP.
     """
-    pipeline = request.app.state.pipeline
-    hits = pipeline.search_text(search_request.query, search_request.top_k)
-    return build_response(search_request.query, hits, pipeline)
+    pipeline: SearchPipeline = request.app.state.pipeline
+    matches = pipeline.search_text(search_request.query, search_request.top_k)
+    return build_response(search_request.query, matches)
 
 
 @router.post("/image", response_model=SearchResponse)
@@ -51,12 +51,12 @@ def image_search(
     Raises:
         400: if the file cannot be read as an image.
     """
-    pipeline = request.app.state.pipeline
+    pipeline: SearchPipeline = request.app.state.pipeline
     try:
         photo = open_image(image.file.read())
     except InvalidImageError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    return build_response("image similarity search", pipeline.search_image(photo, top_k), pipeline)
+    return build_response("image similarity search", pipeline.search_image(photo, top_k))
 
 
 @router.get("/suggestions")

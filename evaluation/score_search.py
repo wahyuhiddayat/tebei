@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from app.core.config import Settings
+from app.services.caption_store import CaptionStore
 from app.services.search_pipeline import load_pipeline
 from evaluation.metrics import bootstrap_difference, find_rank, recall_at, score_ranks
 from evaluation.queries import (
@@ -66,7 +67,7 @@ def main() -> None:
         corpus_file = Path(directory) / "captions.txt"
         write_captions(corpus, corpus_file)
         # Query expansion needs a key and an external service, so it is not scored.
-        pipeline = load_pipeline(Settings(CAPTIONS_FILE=str(corpus_file), GEMINI_API_KEY=""))
+        pipeline = load_pipeline(Settings(GEMINI_API_KEY=""), CaptionStore(corpus_file))
 
     queries = {query.image_id: query.text(captions) for query in load_query_set(args.split)}
     if args.indonesian:
@@ -80,9 +81,9 @@ def main() -> None:
     log_every = max(1, len(queries) // PROGRESS_STEPS)
     for position, (image_id, text) in enumerate(queries.items(), start=1):
         started = time.perf_counter()
-        hits = pipeline.search_text(text, TOP_K)
+        matches = pipeline.search_text(text, TOP_K)
         seconds.append(time.perf_counter() - started)
-        ranks[image_id] = find_rank(image_id, [hit_id for hit_id, _ in hits])
+        ranks[image_id] = find_rank(image_id, [match.image_id for match in matches])
         if position % log_every == 0:
             logger.info("%d/%d queries", position, len(queries))
 

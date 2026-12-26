@@ -19,3 +19,8 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE: int = 5 * 1024 * 1024
     GEMINI_API_KEY: str = ""
     DEVICE: str = "cpu"
+    # Without these addresses the app keeps everything in one process.
+    QDRANT_URL: str = ""
+    REDIS_URL: str = ""
+    EXACT_SEARCH: bool = True
+    RATE_LIMIT_ENABLED: bool = True

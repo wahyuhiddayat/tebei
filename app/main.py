@@ -3,7 +3,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from slowapi import _rate_limit_exceeded_handler
@@ -12,6 +12,7 @@ from slowapi.errors import RateLimitExceeded
 from app.api.routes import search, upload
 from app.core.config import Settings
 from app.core.rate_limit import limiter
+from app.services.caption_store import CaptionStore
 from app.services.search_pipeline import load_pipeline
 from app.services.suggestions import SearchSuggestions
 
@@ -21,9 +22,11 @@ templates = Jinja2Templates(directory="app/templates")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load the models and indexes at startup, so the first request is not slow."""
-    app.state.pipeline = load_pipeline(app.state.settings)
-    captions = app.state.pipeline.captions.captions
-    app.state.suggestions = SearchSuggestions(itertools.chain.from_iterable(captions.values()))
+    captions = CaptionStore(app.state.settings.CAPTIONS_FILE)
+    app.state.pipeline = load_pipeline(app.state.settings, captions)
+    app.state.suggestions = SearchSuggestions(
+        itertools.chain.from_iterable(captions.captions.values())
+    )
     yield
 
 
@@ -45,6 +48,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(upload.router, prefix="/api/upload", tags=["upload"])
     app.add_api_route("/", home, methods=["GET"])
     app.add_api_route("/api/health", health, methods=["GET"])
+    app.add_api_route("/api/ready", ready, methods=["GET"])
     return app
 
 
@@ -54,8 +58,19 @@ async def home(request: Request):
 
 
 async def health():
-    """Liveness probe used by Docker health checks and uptime monitors."""
+    """Liveness probe: the process answers."""
     return {"status": "ok"}
+
+
+def ready(request: Request):
+    """Readiness probe: searches can be answered.
+
+    Raises:
+        503: if the photo store is empty or cannot be reached.
+    """
+    if not request.app.state.pipeline.store.is_ready():
+        raise HTTPException(status_code=503, detail="The photo store is not ready")
+    return {"status": "ready"}
 
 
 app = create_app(Settings())
