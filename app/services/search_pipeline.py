@@ -39,6 +39,7 @@ class SearchPipeline:
     describe: Callable[[str], list[str]] | None = None
 
     def __post_init__(self):
+        """Remember the embeddings and translations of recent queries."""
         # The models take most of the time of a search, and popular queries repeat.
         self._embed_texts = lru_cache(QUERY_CACHE_SIZE)(self._embed_texts)
         self._to_english = lru_cache(QUERY_CACHE_SIZE)(lambda query: self.translate(query))

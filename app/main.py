@@ -41,7 +41,6 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
     app.mount("/static", StaticFiles(directory="app/static"), name="static")
-    app.mount("/public", StaticFiles(directory="app/public"), name="public")
     app.mount("/images", StaticFiles(directory=settings.IMAGES_DIR), name="images")
 
     app.include_router(search.router, prefix="/api/search", tags=["search"])

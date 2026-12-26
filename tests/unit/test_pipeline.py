@@ -71,6 +71,7 @@ def test_texts_are_lowercased_and_padded_to_the_trained_length(monkeypatch):
         """Records how it is called and then stops the encoder."""
 
         def __call__(self, texts, **options):
+            """Record the call and stop before the model would run."""
             calls.append((texts, options))
             raise InterruptedError
 

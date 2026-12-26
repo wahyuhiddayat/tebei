@@ -5,6 +5,7 @@ def test_failed_gemini_call_is_logged_without_the_key_and_retried(monkeypatch, c
     calls = []
 
     def failing_post(url, **_):
+        """Stand in for a connection that fails."""
         calls.append(url)
         raise OSError(f"cannot reach {url}")
 

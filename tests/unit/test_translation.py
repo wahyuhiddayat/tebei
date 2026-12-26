@@ -29,6 +29,7 @@ def test_only_indonesian_queries_reach_the_model(monkeypatch):
         """Records the texts to translate and returns a fixed translation."""
 
         def __call__(self, text, **_):
+            """Record the translated text."""
             translated.append(text)
             return self
 

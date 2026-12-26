@@ -39,6 +39,7 @@ async def test_rejected_upload_leaves_no_file(client, settings, content, caption
 
 async def test_photo_that_cannot_be_saved_leaves_no_file(client, pipeline, settings, monkeypatch):
     def failing_add(*_):
+        """Stand in for a store that is down."""
         raise ConnectionError("the store is gone")
 
     monkeypatch.setattr(pipeline.store, "add", failing_add)

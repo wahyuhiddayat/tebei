@@ -61,6 +61,7 @@ async def test_search_rejects_invalid_top_k(client, top_k):
 
 async def test_slow_search_does_not_block_other_requests(client, pipeline, monkeypatch):
     def slow_search(*_, **__):
+        """Stand in for a search that takes a second."""
         time.sleep(1)
         return []
 
