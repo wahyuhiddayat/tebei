@@ -48,6 +48,7 @@ def build_index(settings: Settings, workers: int = 0) -> ImageIndex:
 
     Raises:
         FileExistsError: if there already is an index.
+        FileNotFoundError: if there are no photos.
     """
     index = ImageIndex(settings.INDEX_DIR)
     if index.exists():
@@ -57,6 +58,8 @@ def build_index(settings: Settings, workers: int = 0) -> ImageIndex:
         for path in Path(settings.IMAGES_DIR).iterdir()
         if path.suffix.lower() in IMAGE_EXTENSIONS
     )
+    if not paths:
+        raise FileNotFoundError(f"{settings.IMAGES_DIR} has no photos")
     logger.info("Encoding %d photos with %s on %s", len(paths), IMAGE_MODEL, settings.DEVICE)
     encoder = ImageEncoder(settings.DEVICE)
     batches = DataLoader(

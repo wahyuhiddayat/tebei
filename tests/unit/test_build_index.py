@@ -50,3 +50,10 @@ def test_existing_index_is_not_replaced(settings):
     build_index.build_index(settings)
     with pytest.raises(FileExistsError):
         build_index.build_index(settings)
+
+
+def test_missing_photos_are_explained(settings):
+    for path in Path(settings.IMAGES_DIR).iterdir():
+        path.unlink()
+    with pytest.raises(FileNotFoundError, match="has no photos"):
+        build_index.build_index(settings)
