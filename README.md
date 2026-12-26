@@ -60,7 +60,7 @@ flowchart LR
     language -- yes --> encoder
     language -- no --> translation[Indonesian to English model] --> encoder
     photo[Photo query] --> encoder[SigLIP 2]
-    encoder --> index[(FAISS index)]
+    encoder --> index[(Photo index)]
     index --> results[Most similar photos]
 ```
 
@@ -69,7 +69,65 @@ flowchart LR
    evaluation queries.
 2. `opus-mt-id-en` translates the other queries.
 3. SigLIP 2 turns the text or photo into a vector.
-4. FAISS compares it with the vector of every photo and returns the closest ones.
+4. The photo index compares it with the vector of every photo and returns the
+   closest ones. This is FAISS in the simple setup and Qdrant in the scaled one.
+
+## Scaling
+
+The same app runs in two setups. For development, one process keeps everything in
+local files. For many users, `docker-compose.yml` starts several replicas of the app
+that share all their data:
+
+```mermaid
+flowchart LR
+    users[Users] --> nginx[nginx load balancer]
+    nginx --> app1[app replica 1]
+    nginx --> app2[app replica 2]
+    nginx --> appn[app replica n]
+    app1 & app2 & appn --> qdrant[(Qdrant: vectors and captions)]
+    app1 & app2 & appn --> redis[(Redis: rate limits)]
+    nginx --> files[(Photo files)]
+```
+
+| Problem with one process | Solution |
+|---|---|
+| Models handle one search at a time | Replicas search in parallel. nginx sends each request to the least busy one |
+| Uploads are only known to the process that got them | Qdrant holds all photos, so every replica finds a new one at once |
+| Each process counts requests on its own | Redis counts them for all replicas together |
+| A crash stops the whole site | nginx repeats a failed search on another replica and drops replicas that are gone |
+| Popular queries are computed again and again | Each replica caches the vectors of the last 4,096 queries |
+| Photos occupy the app | nginx serves photos and static files itself |
+
+Change the number of replicas with one variable:
+
+```bash
+APP_REPLICAS=4 docker compose up -d
+```
+
+**Measured** on a GitHub Actions machine with 4 virtual CPUs, one CPU thread per
+replica, and 31,783 random vectors. Each user sends a new query as soon as the last
+one is answered:
+
+| Setup | Users | Searches/s | p50 | p95 | Errors |
+|---|---|---|---|---|---|
+| 1 replica | 1 | 5.8 | 0.13 s | 0.13 s | 0 |
+| 1 replica | 10 | 8.7 | 1.15 s | 1.16 s | 0 |
+| 1 replica | 50 | 8.7 | 5.09 s | 6.34 s | 0 |
+| 3 replicas | 1 | 7.9 | 0.12 s | 0.13 s | 0 |
+| 3 replicas | 10 | 17.7 | 0.55 s | 0.71 s | 0 |
+| 3 replicas | 50 | 17.7 | 2.81 s | 3.02 s | 0 |
+| 3 replicas, one killed during the test | 10 | 16.2 | 0.63 s | 0.71 s | 0 |
+
+Three replicas answer twice as many searches as one, and losing one causes no failed
+search. The gain is not threefold, probably because the replicas, Qdrant, nginx, and
+the simulated users share four CPUs. These are single 15 to 20 second runs, so small
+differences mean little. Every push repeats them in [ci.yml](.github/workflows/ci.yml),
+and `python -m scripts.load_test` runs them against any setup with
+`RATE_LIMIT_ENABLED=false`.
+
+What it does not cover: all replicas share one folder of photo files, so the setup
+runs on one machine. Several machines would need object storage for the photos and an
+orchestrator such as Kubernetes. The project is not deployed publicly.
 
 ## Tech Stack
 
@@ -78,7 +136,8 @@ flowchart LR
 | Web | FastAPI, Uvicorn, slowapi rate limits, plain JavaScript |
 | Image model | [SigLIP 2 base](https://huggingface.co/google/siglip2-base-patch16-224) with Hugging Face Transformers |
 | Translation | [opus-mt-id-en](https://huggingface.co/Helsinki-NLP/opus-mt-id-en) |
-| Vector search | FAISS `IndexFlatIP` |
+| Vector search | FAISS `IndexFlatIP`, or Qdrant when scaled |
+| Scaled setup | Docker Compose, nginx, Qdrant, Redis |
 | Data | [Flickr30k](https://www.kaggle.com/datasets/srinivasac/flickr30k-dataset) |
 
 ## Getting Started
@@ -99,7 +158,8 @@ python3 -m venv env
 source env/bin/activate        # Windows: env\Scripts\activate
 
 # 2. Install dependencies
-pip install -r requirements.txt -c constraints.txt
+pip install -r requirements-dev.txt -c constraints.txt
+playwright install --only-shell chromium   # for the browser tests
 
 # 3. Place the dataset
 mkdir -p data/raw/Images
@@ -118,23 +178,19 @@ make run
 # → http://localhost:8000
 ```
 
-### Docker (Production)
+### Docker (Scaled)
 
 ```bash
-# 1. Place dataset files (same as step 3 above)
+# 1. Build the index first, with steps 1 to 5 above
 
-# 2. Create .env (GEMINI_API_KEY is optional)
-cp .env.example .env
-
-# 3. Build the index inside Docker
-docker-compose run --rm app python -m scripts.build_index
-
-# 4. Build and start the service
-docker-compose build
-docker-compose up -d
+# 2. Start two app replicas, nginx, Qdrant, and Redis
+docker compose up -d --build
 
 # → http://localhost:8001
 ```
+
+The first start downloads the models and copies the index to Qdrant. Each replica
+used about 0.8 GB of memory in the load test.
 
 ### Environment Variables
 
@@ -147,6 +203,13 @@ docker-compose up -d
 | `MAX_UPLOAD_SIZE` | `5242880` | Maximum upload size in bytes (5 MB) |
 | `GEMINI_API_KEY` | *(empty)* | Gemini API key for LLM query expansion |
 | `DEVICE` | `cpu` | Device for the models, `cpu` or `cuda` |
+| `QDRANT_URL` | *(empty)* | Qdrant server. Empty uses the local index |
+| `REDIS_URL` | *(empty)* | Redis server for rate limits. Empty counts in the process |
+| `EXACT_SEARCH` | `true` | Compare with every photo in Qdrant. `false` uses its approximate index |
+| `RATE_LIMIT_ENABLED` | `true` | Set to `false` only for load tests |
+
+Docker Compose also reads `APP_REPLICAS` (default 2) and `THREADS_PER_REPLICA`
+(default 2).
 
 ---
 
@@ -161,14 +224,25 @@ app/
     search_pipeline.py     translate, embed, and search
     translation.py         language check and Indonesian to English model
     image_encoder.py       SigLIP 2 embeddings of photos and texts
+    photo_store.py         interface to the photos, and the version in local files
+    qdrant_store.py        the version in Qdrant, shared by replicas
     image_index.py         FAISS index and the model it was built with
     caption_store.py       captions shown with the photos
     query_expansion.py     optional Gemini descriptions
     suggestions.py         popular terms and autocomplete
   static/, templates/      web page
-scripts/build_index.py     embeds all photos and saves the index
+scripts/
+  build_index.py           embeds all photos and saves the index
+  import_to_qdrant.py      copies the index and captions to Qdrant
+  load_test.py             measures searches per second with many users
+deploy/                    nginx configuration
 evaluation/                query sets, metrics, scoring, and saved results
-tests/                     tests with a small dataset and stand-in models
+tests/
+  unit/                    search pipeline, index, stores, translation, suggestions
+  api/                     every endpoint, with the local store and with Qdrant
+  frontend/                the web page in a real browser, on desktop and phone
+  integration/             the running Docker setup with several replicas
+.github/workflows/ci.yml   runs all of these on every push
 ```
 
 ## API Reference
@@ -272,9 +346,18 @@ Upload a new image with a caption. The photo is searchable by its content immedi
 
 ### `GET /api/health`
 
-Health check endpoint for uptime monitoring.
+Answers as long as the process runs.
 
 **Response:** `{ "status": "ok" }`
+
+---
+
+### `GET /api/ready`
+
+Answers once searches work. Returns 503 while the photo store is empty or cannot be
+reached, so that no traffic is sent to that replica at startup.
+
+**Response:** `{ "status": "ready" }`
 
 ---
 
@@ -292,8 +375,25 @@ Auto-generated Swagger UI (provided by FastAPI). Available at `/docs`.
 make test
 ```
 
-The tests use a small temporary dataset and stand-in models, so they need neither
+These tests use a small temporary dataset and stand-in models, so they need neither
 Flickr30k nor model downloads. They check behavior, not search quality.
+
+| Folder | Example of what is checked |
+|---|---|
+| `tests/unit` | Qdrant ranks photos in the same order as the local index |
+| `tests/api` | A broken upload is refused and leaves no file behind |
+| `tests/frontend` | A user uploads a photo and then finds it |
+| `tests/integration` | Every replica finds a new photo, and all share one rate limit |
+
+The integration tests are skipped unless a running Docker setup is given. They add a
+photo to it, so use the random dataset that they come with, as
+[ci.yml](.github/workflows/ci.yml) does:
+
+```bash
+python -m tests.integration.make_dataset   # refuses to run if data/raw has captions
+docker compose up -d --build
+TEBEI_STACK_URL=http://localhost:8001 pytest tests/integration --noconftest
+```
 
 ### Linting
 
@@ -313,6 +413,7 @@ make run          # Start dev server with hot-reload on :8000
 make test         # Run pytest
 make lint         # Run ruff linter
 make build-index  # Encode the photos and build the FAISS index
+make stack        # Start the scaled setup in Docker on :8001
 ```
 
 ---
@@ -331,6 +432,10 @@ built with, and the app refuses an index of another model.
 refused all 100 requests in the evaluation. The local model needs no key and cannot
 be blocked.
 
+**Qdrant instead of Elasticsearch.** The search only compares vectors, so a vector
+database is enough. Its exact mode returns the same photos as the evaluated index.
+For millions of photos, `EXACT_SEARCH=false` switches to its approximate index.
+
 ## Known Limitations
 
 - Translation only covers Indonesian. Other languages are treated as Indonesian.
@@ -339,7 +444,8 @@ be blocked.
 - The caption of an uploaded photo is shown but does not affect the search.
 - The Indonesian evaluation queries are translated captions, not queries that
   people typed.
-- Behavior with many simultaneous users has not been measured.
+- The scaled setup shares a folder of photos, so it runs on one machine.
+- Replicas read autocomplete words at startup, so they miss the words of new uploads.
 
 ## Team
 
