@@ -489,7 +489,7 @@ h2 { font-size: 28px; line-height: 36px; }
   .film-rolls, .examples, .pile-sheet { --u: min(100vw / 430, 1.5px); }
 
   .film-rolls, .examples { overflow: visible; }
-  .film-rolls { position: relative; height: calc(var(--u) * 176 + 72px); padding-top: 72px; }
+  .film-rolls { position: relative; overflow-x: clip; height: calc(var(--u) * 176 + 72px); padding-top: 72px; }
   .film-left { left: -12px; top: 76px; flex-direction: row; width: max-content; padding: calc(var(--u) * 26) calc(var(--u) * 10); --tilt: 1.5deg; }
   .film-left .film-frame { width: calc(var(--u) * 132); }
   .film-left::before, .film-left::after { inset: calc(var(--u) * 7) 0 auto; width: auto; height: calc(var(--u) * 9); background: repeating-linear-gradient(90deg, transparent 0 var(--hole), var(--table) var(--hole) calc(var(--hole) * 2), transparent calc(var(--hole) * 2) calc(var(--hole) * 3)); }
@@ -508,7 +508,7 @@ h2 { font-size: 28px; line-height: 36px; }
     margin: 0 auto;
   }
 
-  .examples { padding: 8px 0 176px; }
+  .examples { overflow-x: clip; padding: 8px 0 176px; }
   .example { position: relative; inset: auto; width: calc(var(--w) * 0.8 * var(--u)); }
   .example > .handwriting { font-size: calc(var(--u) * var(--ink-size) * 0.85); }
 
