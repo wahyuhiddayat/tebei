@@ -1,0 +1,793 @@
+2026-12-25 15:54:38,067 INFO  STAGE compare, results in evaluation/results/59681c23, device cuda
+2026-12-25 15:54:38,245 INFO  PHASE indexes: 4 jobs, 4 done before
+2026-12-25 15:54:38,270 INFO  PHASE smoke: 4 jobs, 0 done before
+2026-12-25 15:54:38,272 INFO  START  smoke/course
+2026-12-25 15:54:38,273 INFO  START  smoke/clip
+2026-12-25 15:54:38,275 INFO  START  smoke/laion
+2026-12-25 15:54:38,276 INFO  START  smoke/siglip2
+2026-12-25 15:54:47,782 INFO  DONE   1/4 smoke/clip 0m09s recall@1=0.100 recall@5=0.450 recall@10=0.500 mrr@10=0.233 p95=17ms
+2026-12-25 15:54:47,782 INFO  DONE   2/4 smoke/laion 0m09s recall@1=0.250 recall@5=0.450 recall@10=0.500 mrr@10=0.323 p95=16ms
+2026-12-25 15:54:49,283 INFO  DONE   3/4 smoke/siglip2 0m11s recall@1=0.500 recall@5=0.700 recall@10=0.750 mrr@10=0.566 p95=17ms
+2026-12-25 15:54:56,786 INFO  DONE   4/4 smoke/course 0m18s recall@1=0.200 recall@5=0.400 recall@10=0.500 mrr@10=0.297 p95=330ms
+2026-12-25 15:54:56,787 INFO  CHECK  smoke test passed: {'course': 0.5, 'clip': 0.5, 'laion': 0.5, 'siglip2': 0.75}
+2026-12-25 15:54:56,800 INFO  PHASE consistency: 2 jobs, 0 done before
+2026-12-25 15:54:56,802 INFO  START  text/bm25
+2026-12-25 15:54:56,804 INFO  START  text/bm25+clip
+2026-12-25 15:55:26,816 INFO  ALIVE  consistency 0/2 done, 0 failed, about unknown left
+2026-12-25 15:55:26,816 INFO         | text/bm25: 2026-12-25 15:55:24,643 INFO 200/1000 queries, recall@10 so far 0.535, 105 ms per query
+2026-12-25 15:55:26,816 INFO         | text/bm25+clip: 2026-12-25 15:55:17,058 INFO 100/1000 queries, recall@10 so far 0.660, 123 ms per query
+2026-12-25 15:55:56,829 INFO  ALIVE  consistency 0/2 done, 0 failed, about unknown left
+2026-12-25 15:55:56,830 INFO         | text/bm25: 2026-12-25 15:55:46,674 INFO 400/1000 queries, recall@10 so far 0.490, 108 ms per query
+2026-12-25 15:55:56,830 INFO         | text/bm25+clip: 2026-12-25 15:55:54,040 INFO 400/1000 queries, recall@10 so far 0.632, 123 ms per query
+2026-12-25 15:56:26,844 INFO  ALIVE  consistency 0/2 done, 0 failed, about unknown left
+2026-12-25 15:56:26,844 INFO         | text/bm25: 2026-12-25 15:56:19,633 INFO 700/1000 queries, recall@10 so far 0.513, 109 ms per query
+2026-12-25 15:56:26,844 INFO         | text/bm25+clip: 2026-12-25 15:56:19,195 INFO 600/1000 queries, recall@10 so far 0.645, 124 ms per query
+2026-12-25 15:56:52,855 INFO  DONE   1/2 text/bm25 1m56s recall@1=0.260 recall@5=0.439 recall@10=0.508 mrr@10=0.334 p95=185ms
+2026-12-25 15:56:56,856 INFO  ALIVE  consistency 1/2 done, 0 failed, about 2m00s left
+2026-12-25 15:56:56,857 INFO         | text/bm25+clip: 2026-12-25 15:56:55,308 INFO 900/1000 queries, recall@10 so far 0.638, 123 ms per query
+2026-12-25 15:57:09,361 INFO  DONE   2/2 text/bm25+clip 2m12s recall@1=0.330 recall@5=0.549 recall@10=0.641 mrr@10=0.421 p95=193ms
+2026-12-25 15:57:09,362 INFO  CHECK  bm25 recall@10 0.508, expected 0.508
+2026-12-25 15:57:09,362 INFO  CHECK  bm25+clip recall@10 0.641, expected 0.641
+2026-12-25 15:57:09,692 INFO  PHASE quality: 61 jobs, 2 done before
+2026-12-25 15:57:09,694 INFO  START  text/course
+2026-12-25 15:57:09,695 INFO  START  text/bm25+reranker
+2026-12-25 15:57:09,697 INFO  START  text/bm25+clip+reranker
+2026-12-25 15:57:09,698 INFO  START  text/bm25+clip+rocchio
+2026-12-25 15:57:39,708 INFO  ALIVE  quality 0/59 done, 0 failed, about unknown left
+2026-12-25 15:57:39,709 INFO         | text/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 15:57:39,710 INFO         | text/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 105.67it/s]
+2026-12-25 15:57:39,710 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 82.13it/s]
+2026-12-25 15:57:39,710 INFO         | text/bm25+clip+rocchio: 2026-12-25 15:57:32,403 INFO 100/1000 queries, recall@10 so far 0.600, 145 ms per query
+2026-12-25 15:58:09,719 INFO  ALIVE  quality 0/59 done, 0 failed, about unknown left
+2026-12-25 15:58:09,720 INFO         | text/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 15:58:09,720 INFO         | text/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 82.54it/s]
+2026-12-25 15:58:09,727 INFO         | text/bm25+clip+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 15:58:09,728 INFO         | text/bm25+clip+rocchio: 2026-12-25 15:58:01,062 INFO 300/1000 queries, recall@10 so far 0.620, 144 ms per query
+2026-12-25 15:58:39,735 INFO  ALIVE  quality 0/59 done, 0 failed, about unknown left
+2026-12-25 15:58:39,737 INFO         | text/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 15:58:39,738 INFO         | text/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 58.28it/s]
+2026-12-25 15:58:39,739 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 80.41it/s]
+2026-12-25 15:58:39,739 INFO         | text/bm25+clip+rocchio: 2026-12-25 15:58:30,934 INFO 500/1000 queries, recall@10 so far 0.612, 146 ms per query
+2026-12-25 15:59:09,746 INFO  ALIVE  quality 0/59 done, 0 failed, about unknown left
+2026-12-25 15:59:09,748 INFO         | text/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 15:59:09,748 INFO         | text/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 48.30it/s]
+2026-12-25 15:59:09,749 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 60.92it/s]
+2026-12-25 15:59:09,749 INFO         | text/bm25+clip+rocchio: 2026-12-25 15:58:59,721 INFO 700/1000 queries, recall@10 so far 0.609, 145 ms per query
+2026-12-25 15:59:39,757 INFO  ALIVE  quality 0/59 done, 0 failed, about unknown left
+2026-12-25 15:59:39,759 INFO         | text/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 13.58it/s]
+2026-12-25 15:59:39,761 INFO         | text/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 96.29it/s]
+2026-12-25 15:59:39,762 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 71.26it/s]
+2026-12-25 15:59:39,762 INFO         | text/bm25+clip+rocchio: 2026-12-25 15:59:28,100 INFO 900/1000 queries, recall@10 so far 0.606, 145 ms per query
+2026-12-25 15:59:44,265 INFO  DONE   1/59 text/bm25+clip+rocchio 2m34s recall@1=0.301 recall@5=0.510 recall@10=0.608 mrr@10=0.393 p95=220ms
+2026-12-25 15:59:44,267 INFO  START  text/bm25+clip+rocchio+reranker
+2026-12-25 16:00:09,275 INFO  DONE   2/59 text/bm25+reranker 2m59s recall@1=0.391 recall@5=0.562 recall@10=0.642 mrr@10=0.466 p95=253ms
+2026-12-25 16:00:09,277 INFO  START  text/bm25+laion
+2026-12-25 16:00:09,777 INFO  ALIVE  quality 2/59 done, 0 failed, about 85m32s left
+2026-12-25 16:00:09,779 INFO         | text/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 16:00:09,780 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 52.69it/s]
+2026-12-25 16:00:09,781 INFO         | text/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 50.81it/s]
+2026-12-25 16:00:09,781 INFO         | text/bm25+laion: no output yet
+2026-12-25 16:00:39,818 INFO  ALIVE  quality 2/59 done, 0 failed, about 99m48s left
+2026-12-25 16:00:39,819 INFO         | text/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 13.44it/s]
+2026-12-25 16:00:39,820 INFO         | text/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:00:39,821 INFO         | text/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:00:39,821 INFO         | text/bm25+laion: 2026-12-25 16:00:29,696 INFO 100/1000 queries, recall@10 so far 0.670, 127 ms per query
+2026-12-25 16:01:09,831 INFO  ALIVE  quality 2/59 done, 0 failed, about 114m03s left
+2026-12-25 16:01:09,834 INFO         | text/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 15.89it/s]
+2026-12-25 16:01:09,835 INFO         | text/bm25+clip+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 51.61it/s]
+2026-12-25 16:01:09,836 INFO         | text/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:01:09,836 INFO         | text/bm25+laion: 2026-12-25 16:01:07,405 INFO 400/1000 queries, recall@10 so far 0.645, 126 ms per query
+2026-12-25 16:01:13,338 INFO  DONE   3/59 text/bm25+clip+reranker 4m03s recall@1=0.394 recall@5=0.578 recall@10=0.669 mrr@10=0.475 p95=330ms
+2026-12-25 16:01:13,340 INFO  START  text/bm25+laion+reranker
+2026-12-25 16:01:39,847 INFO  ALIVE  quality 3/59 done, 0 failed, about 84m02s left
+2026-12-25 16:01:39,850 INFO         | text/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 16:01:39,851 INFO         | text/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 64.09it/s]
+2026-12-25 16:01:39,851 INFO         | text/bm25+laion: 2026-12-25 16:01:33,128 INFO 600/1000 queries, recall@10 so far 0.670, 127 ms per query
+2026-12-25 16:01:39,851 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 58.62it/s]
+2026-12-25 16:01:54,356 INFO  DONE   4/59 text/course 4m44s recall@1=0.216 recall@5=0.360 recall@10=0.447 mrr@10=0.281 p95=385ms
+2026-12-25 16:01:54,358 INFO  START  text/bm25+laion+rocchio
+2026-12-25 16:02:09,865 INFO  ALIVE  quality 4/59 done, 0 failed, about 68m47s left
+2026-12-25 16:02:09,867 INFO         | text/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:02:09,867 INFO         | text/bm25+laion: 2026-12-25 16:02:09,817 INFO 900/1000 queries, recall@10 so far 0.663, 125 ms per query
+2026-12-25 16:02:09,867 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 78.03it/s]
+2026-12-25 16:02:09,868 INFO         | text/bm25+laion+rocchio: 2026-12-25 16:02:01,924 INFO Loaded bm25+laion+rocchio in 6.6 s
+2026-12-25 16:02:24,377 INFO  DONE   5/59 text/bm25+laion 2m15s recall@1=0.353 recall@5=0.583 recall@10=0.664 mrr@10=0.449 p95=199ms
+2026-12-25 16:02:24,379 INFO  START  text/bm25+laion+rocchio+reranker
+2026-12-25 16:02:39,888 INFO  ALIVE  quality 5/59 done, 0 failed, about 59m26s left
+2026-12-25 16:02:39,890 INFO         | text/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:02:39,890 INFO         | text/bm25+laion+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:02:39,891 INFO         | text/bm25+laion+rocchio: 2026-12-25 16:02:30,865 INFO 200/1000 queries, recall@10 so far 0.645, 141 ms per query
+2026-12-25 16:02:39,891 INFO         | text/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:03:09,904 INFO  ALIVE  quality 5/59 done, 0 failed, about 64m50s left
+2026-12-25 16:03:09,906 INFO         | text/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 58.02it/s]
+2026-12-25 16:03:09,906 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 57.52it/s]
+2026-12-25 16:03:09,907 INFO         | text/bm25+laion+rocchio: 2026-12-25 16:02:59,646 INFO 400/1000 queries, recall@10 so far 0.625, 143 ms per query
+2026-12-25 16:03:09,907 INFO         | text/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:03:39,919 INFO  ALIVE  quality 5/59 done, 0 failed, about 70m14s left
+2026-12-25 16:03:39,921 INFO         | text/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:03:39,922 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 98.46it/s]
+2026-12-25 16:03:39,922 INFO         | text/bm25+laion+rocchio: 2026-12-25 16:03:29,001 INFO 600/1000 queries, recall@10 so far 0.642, 144 ms per query
+2026-12-25 16:03:39,922 INFO         | text/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:04:09,934 INFO  ALIVE  quality 5/59 done, 0 failed, about 75m38s left
+2026-12-25 16:04:09,936 INFO         | text/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 84.69it/s]
+2026-12-25 16:04:09,937 INFO         | text/bm25+laion+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:04:09,938 INFO         | text/bm25+laion+rocchio: 2026-12-25 16:03:56,282 INFO 800/1000 queries, recall@10 so far 0.641, 142 ms per query
+2026-12-25 16:04:09,938 INFO         | text/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 63.35it/s]
+2026-12-25 16:04:14,441 INFO  DONE   6/59 text/bm25+clip+rocchio+reranker 4m30s recall@1=0.394 recall@5=0.577 recall@10=0.668 mrr@10=0.475 p95=356ms
+2026-12-25 16:04:14,443 INFO  START  text/bm25+siglip2
+2026-12-25 16:04:26,449 INFO  DONE   7/59 text/bm25+laion+rocchio 2m32s recall@1=0.340 recall@5=0.567 recall@10=0.642 mrr@10=0.434 p95=212ms
+2026-12-25 16:04:26,452 INFO  START  text/bm25+siglip2+reranker
+2026-12-25 16:04:39,957 INFO  ALIVE  quality 7/59 done, 0 failed, about 55m44s left
+2026-12-25 16:04:39,959 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 51.25it/s]
+2026-12-25 16:04:39,960 INFO         | text/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 91.18it/s]
+2026-12-25 16:04:39,960 INFO         | text/bm25+siglip2: 2026-12-25 16:04:36,525 INFO 100/1000 queries, recall@10 so far 0.700, 129 ms per query
+2026-12-25 16:04:39,960 INFO         | text/bm25+siglip2+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 53.20it/s]
+2026-12-25 16:05:09,973 INFO  ALIVE  quality 7/59 done, 0 failed, about 59m27s left
+2026-12-25 16:05:09,975 INFO         | text/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 40.20it/s]
+2026-12-25 16:05:09,976 INFO         | text/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 40.78it/s]
+2026-12-25 16:05:09,976 INFO         | text/bm25+siglip2: 2026-12-25 16:05:02,515 INFO 300/1000 queries, recall@10 so far 0.700, 130 ms per query
+2026-12-25 16:05:09,977 INFO         | text/bm25+siglip2+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:05:27,486 INFO  DONE   8/59 text/bm25+laion+reranker 4m14s recall@1=0.395 recall@5=0.578 recall@10=0.675 mrr@10=0.476 p95=347ms
+2026-12-25 16:05:27,488 INFO  START  text/bm25+siglip2+rocchio
+2026-12-25 16:05:39,993 INFO  ALIVE  quality 8/59 done, 0 failed, about 54m13s left
+2026-12-25 16:05:39,995 INFO         | text/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:05:39,995 INFO         | text/bm25+siglip2: 2026-12-25 16:05:29,684 INFO 500/1000 queries, recall@10 so far 0.698, 132 ms per query
+2026-12-25 16:05:39,996 INFO         | text/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:05:39,996 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:05:36,248 INFO Loaded bm25+siglip2+rocchio in 7.8 s
+2026-12-25 16:06:10,012 INFO  ALIVE  quality 8/59 done, 0 failed, about 57m24s left
+2026-12-25 16:06:10,013 INFO         | text/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 84.14it/s]
+2026-12-25 16:06:10,014 INFO         | text/bm25+siglip2: 2026-12-25 16:06:07,714 INFO 800/1000 queries, recall@10 so far 0.711, 130 ms per query
+2026-12-25 16:06:10,014 INFO         | text/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:06:10,014 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:06:06,928 INFO 200/1000 queries, recall@10 so far 0.725, 151 ms per query
+2026-12-25 16:06:35,026 INFO  DONE   9/59 text/bm25+siglip2 2m20s recall@1=0.398 recall@5=0.619 recall@10=0.710 mrr@10=0.494 p95=205ms
+2026-12-25 16:06:35,028 INFO  START  text/bm25+siglip2+rocchio+reranker
+2026-12-25 16:06:40,031 INFO  ALIVE  quality 9/59 done, 0 failed, about 52m48s left
+2026-12-25 16:06:40,033 INFO         | text/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 86.28it/s]
+2026-12-25 16:06:40,034 INFO         | text/bm25+siglip2+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:06:40,034 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:06:37,565 INFO 400/1000 queries, recall@10 so far 0.698, 152 ms per query
+2026-12-25 16:06:40,034 INFO         | text/bm25+siglip2+rocchio+reranker: no output yet
+2026-12-25 16:06:53,042 INFO  DONE   10/59 text/bm25+laion+rocchio+reranker 4m28s recall@1=0.394 recall@5=0.579 recall@10=0.675 mrr@10=0.476 p95=360ms
+2026-12-25 16:06:53,044 INFO  START  text/clip
+2026-12-25 16:07:10,053 INFO  ALIVE  quality 10/59 done, 0 failed, about 49m01s left
+2026-12-25 16:07:10,054 INFO         | text/bm25+siglip2+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 73.27it/s]
+2026-12-25 16:07:10,054 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:07:08,652 INFO 600/1000 queries, recall@10 so far 0.702, 153 ms per query
+2026-12-25 16:07:10,054 INFO         | text/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:07:10,055 INFO         | text/clip: 2026-12-25 16:07:08,896 INFO 500/1000 queries, recall@10 so far 0.516, 16 ms per query
+2026-12-25 16:07:18,560 INFO  DONE   11/59 text/clip 0m25s recall@1=0.217 recall@5=0.399 recall@10=0.491 mrr@10=0.296 p95=22ms
+2026-12-25 16:07:18,562 INFO  START  text/clip+reranker
+2026-12-25 16:07:40,072 INFO  ALIVE  quality 11/59 done, 0 failed, about 45m50s left
+2026-12-25 16:07:40,074 INFO         | text/bm25+siglip2+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 46.37it/s]
+2026-12-25 16:07:40,074 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:07:38,514 INFO 800/1000 queries, recall@10 so far 0.705, 152 ms per query
+2026-12-25 16:07:40,074 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 62.47it/s]
+2026-12-25 16:07:40,075 INFO         | text/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:08:10,086 INFO  ALIVE  quality 11/59 done, 0 failed, about 48m01s left
+2026-12-25 16:08:10,087 INFO         | text/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:08:10,088 INFO         | text/bm25+siglip2+rocchio: 2026-12-25 16:08:09,541 INFO Finished: {'recall@1': 0.369, 'recall@5': 0.607, 'recall@10': 0.7, 'mrr@10': 0.4715}
+2026-12-25 16:08:10,088 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 49.90it/s]
+2026-12-25 16:08:10,089 INFO         | text/clip+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 78.89it/s]
+2026-12-25 16:08:11,091 INFO  DONE   12/59 text/bm25+siglip2+rocchio 2m43s recall@1=0.369 recall@5=0.607 recall@10=0.700 mrr@10=0.471 p95=226ms
+2026-12-25 16:08:11,093 INFO  START  text/clip+rocchio
+2026-12-25 16:08:40,227 INFO  ALIVE  quality 12/59 done, 0 failed, about 45m04s left
+2026-12-25 16:08:40,229 INFO         | text/bm25+siglip2+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 50.53it/s]
+2026-12-25 16:08:40,230 INFO         | text/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:08:40,231 INFO         | text/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:08:40,231 INFO         | text/clip+rocchio: 2026-12-25 16:08:39,410 INFO 600/1000 queries, recall@10 so far 0.468, 34 ms per query
+2026-12-25 16:08:52,778 INFO  DONE   13/59 text/bm25+siglip2+reranker 4m26s recall@1=0.394 recall@5=0.578 recall@10=0.673 mrr@10=0.475 p95=366ms
+2026-12-25 16:08:52,780 INFO  START  text/clip+rocchio+reranker
+2026-12-25 16:08:54,284 INFO  DONE   14/59 text/clip+rocchio 0m43s recall@1=0.162 recall@5=0.336 recall@10=0.456 mrr@10=0.240 p95=42ms
+2026-12-25 16:08:54,286 INFO  START  text/laion
+2026-12-25 16:08:57,290 INFO  DONE   15/59 text/clip+reranker 1m38s recall@1=0.396 recall@5=0.593 recall@10=0.658 mrr@10=0.475 p95=133ms
+2026-12-25 16:08:57,292 INFO  START  text/laion+reranker
+2026-12-25 16:09:10,299 INFO  ALIVE  quality 15/59 done, 0 failed, about 35m13s left
+2026-12-25 16:09:10,300 INFO         | text/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/5 [00:00<?, ?it/s]
+2026-12-25 16:09:10,301 INFO         | text/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:09:10,301 INFO         | text/laion: 2026-12-25 16:09:08,905 INFO 400/1000 queries, recall@10 so far 0.610, 17 ms per query
+2026-12-25 16:09:10,301 INFO         | text/laion+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 55.47it/s]
+2026-12-25 16:09:21,810 INFO  DONE   16/59 text/laion 0m27s recall@1=0.269 recall@5=0.497 recall@10=0.591 mrr@10=0.366 p95=25ms
+2026-12-25 16:09:21,812 INFO  START  text/laion+rocchio
+2026-12-25 16:09:40,322 INFO  ALIVE  quality 16/59 done, 0 failed, about 33m37s left
+2026-12-25 16:09:40,324 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 56.32it/s]
+2026-12-25 16:09:40,324 INFO         | text/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:09:40,325 INFO         | text/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:09:40,325 INFO         | text/laion+rocchio: 2026-12-25 16:09:39,800 INFO 300/1000 queries, recall@10 so far 0.580, 33 ms per query
+2026-12-25 16:10:03,834 INFO  DONE   17/59 text/laion+rocchio 0m42s recall@1=0.213 recall@5=0.430 recall@10=0.557 mrr@10=0.309 p95=40ms
+2026-12-25 16:10:03,836 INFO  START  text/laion+rocchio+reranker
+2026-12-25 16:10:10,338 INFO  ALIVE  quality 17/59 done, 0 failed, about 32m08s left
+2026-12-25 16:10:10,340 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 47.01it/s]
+2026-12-25 16:10:10,341 INFO         | text/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:10:10,342 INFO         | text/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:10:10,342 INFO         | text/laion+rocchio+reranker: 2026-12-25 16:10:09,192 INFO Loading pipeline laion+rocchio+reranker on cuda
+2026-12-25 16:10:40,355 INFO  ALIVE  quality 17/59 done, 0 failed, about 33m22s left
+2026-12-25 16:10:40,356 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 40.63it/s]
+2026-12-25 16:10:40,357 INFO         | text/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:10:40,358 INFO         | text/laion+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 32.79it/s]
+2026-12-25 16:10:40,358 INFO         | text/laion+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 32.85it/s]
+2026-12-25 16:10:49,888 INFO  DONE   18/59 text/laion+reranker 1m52s recall@1=0.402 recall@5=0.598 recall@10=0.688 mrr@10=0.489 p95=147ms
+2026-12-25 16:10:49,890 INFO  START  text/siglip2
+2026-12-25 16:11:09,923 INFO  DONE   19/59 text/clip+rocchio+reranker 2m17s recall@1=0.372 recall@5=0.549 recall@10=0.613 mrr@10=0.446 p95=170ms
+2026-12-25 16:11:09,925 INFO  START  text/siglip2+reranker
+2026-12-25 16:11:10,425 INFO  ALIVE  quality 19/59 done, 0 failed, about 29m29s left
+2026-12-25 16:11:10,426 INFO         | text/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 62.33it/s]
+2026-12-25 16:11:10,427 INFO         | text/laion+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:11:10,427 INFO         | text/siglip2: 2026-12-25 16:11:09,397 INFO 500/1000 queries, recall@10 so far 0.702, 21 ms per query
+2026-12-25 16:11:10,427 INFO         | text/siglip2+reranker: no output yet
+2026-12-25 16:11:19,433 INFO  DONE   20/59 text/siglip2 0m29s recall@1=0.392 recall@5=0.631 recall@10=0.710 mrr@10=0.493 p95=27ms
+2026-12-25 16:11:19,435 INFO  START  text/siglip2+rocchio
+2026-12-25 16:11:40,449 INFO  ALIVE  quality 20/59 done, 0 failed, about 28m17s left
+2026-12-25 16:11:40,450 INFO         | text/bm25+siglip2+rocchio+reranker: Batches:  86%|████████▌ | 6/7 [00:00<00:00, 47.92it/s]
+2026-12-25 16:11:40,451 INFO         | text/laion+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 42.01it/s]
+2026-12-25 16:11:40,451 INFO         | text/siglip2+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 37.20it/s]
+2026-12-25 16:11:40,451 INFO         | text/siglip2+rocchio: 2026-12-25 16:11:39,223 INFO 300/1000 queries, recall@10 so far 0.687, 35 ms per query
+2026-12-25 16:11:42,454 INFO  DONE   21/59 text/bm25+siglip2+rocchio+reranker 5m07s recall@1=0.392 recall@5=0.574 recall@10=0.666 mrr@10=0.473 p95=402ms
+2026-12-25 16:11:42,456 INFO  START  text/siglip2+rocchio+reranker
+2026-12-25 16:12:05,470 INFO  DONE   22/59 text/siglip2+rocchio 0m46s recall@1=0.336 recall@5=0.569 recall@10=0.679 mrr@10=0.437 p95=45ms
+2026-12-25 16:12:05,472 INFO  START  half-captions/course
+2026-12-25 16:12:10,475 INFO  ALIVE  quality 22/59 done, 0 failed, about 25m14s left
+2026-12-25 16:12:10,476 INFO         | text/laion+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:12:10,477 INFO         | text/siglip2+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:12:10,477 INFO         | text/siglip2+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 66.05it/s]
+2026-12-25 16:12:10,478 INFO         | half-captions/course: 2026-12-25 16:12:10,054 INFO Successfully loaded faiss.
+2026-12-25 16:12:16,482 INFO  DONE   23/59 text/laion+rocchio+reranker 2m12s recall@1=0.404 recall@5=0.587 recall@10=0.659 mrr@10=0.485 p95=169ms
+2026-12-25 16:12:16,484 INFO  START  half-captions/bm25
+2026-12-25 16:12:40,511 INFO  ALIVE  quality 23/59 done, 0 failed, about 24m16s left
+2026-12-25 16:12:40,512 INFO         | text/siglip2+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 78.17it/s]
+2026-12-25 16:12:40,513 INFO         | text/siglip2+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:12:40,513 INFO         | half-captions/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 13.59it/s]
+2026-12-25 16:12:40,514 INFO         | half-captions/bm25: 2026-12-25 16:12:35,988 INFO 300/1000 queries, recall@10 so far 0.317, 46 ms per query
+2026-12-25 16:12:56,491 INFO  DONE   24/59 text/siglip2+reranker 1m47s recall@1=0.420 recall@5=0.614 recall@10=0.708 mrr@10=0.506 p95=126ms
+2026-12-25 16:12:56,494 INFO  START  half-captions/bm25+reranker
+2026-12-25 16:13:06,498 INFO  DONE   25/59 half-captions/bm25 0m50s recall@1=0.165 recall@5=0.268 recall@10=0.311 mrr@10=0.210 p95=77ms
+2026-12-25 16:13:06,500 INFO  START  half-captions/bm25+clip
+2026-12-25 16:13:10,002 INFO  ALIVE  quality 25/59 done, 0 failed, about 21m46s left
+2026-12-25 16:13:10,003 INFO         | text/siglip2+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 77.91it/s]
+2026-12-25 16:13:10,003 INFO         | half-captions/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:13:10,004 INFO         | half-captions/bm25+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:13:10,004 INFO         | half-captions/bm25+clip: no output yet
+2026-12-25 16:13:40,014 INFO  ALIVE  quality 25/59 done, 0 failed, about 22m27s left
+2026-12-25 16:13:40,016 INFO         | text/siglip2+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:13:40,017 INFO         | half-captions/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:13:40,018 INFO         | half-captions/bm25+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:13:40,018 INFO         | half-captions/bm25+clip: 2026-12-25 16:13:36,515 INFO 400/1000 queries, recall@10 so far 0.458, 58 ms per query
+2026-12-25 16:13:50,523 INFO  DONE   26/59 text/siglip2+rocchio+reranker 2m08s recall@1=0.415 recall@5=0.609 recall@10=0.696 mrr@10=0.499 p95=149ms
+2026-12-25 16:13:50,524 INFO  START  half-captions/bm25+clip+reranker
+2026-12-25 16:14:10,156 INFO  ALIVE  quality 26/59 done, 0 failed, about 21m35s left
+2026-12-25 16:14:10,158 INFO         | half-captions/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:14:10,159 INFO         | half-captions/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 88.52it/s]
+2026-12-25 16:14:10,159 INFO         | half-captions/bm25+clip: 2026-12-25 16:14:06,193 INFO 900/1000 queries, recall@10 so far 0.471, 59 ms per query
+2026-12-25 16:14:10,159 INFO         | half-captions/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:14:14,179 INFO  DONE   27/59 half-captions/bm25+clip 1m07s recall@1=0.195 recall@5=0.361 recall@10=0.471 mrr@10=0.268 p95=84ms
+2026-12-25 16:14:14,182 INFO  START  half-captions/bm25+clip+rocchio
+2026-12-25 16:14:40,216 INFO  ALIVE  quality 27/59 done, 0 failed, about 20m45s left
+2026-12-25 16:14:40,217 INFO         | half-captions/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 15.34it/s]
+2026-12-25 16:14:40,218 INFO         | half-captions/bm25+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 64.77it/s]
+2026-12-25 16:14:40,218 INFO         | half-captions/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:14:40,218 INFO         | half-captions/bm25+clip+rocchio: 2026-12-25 16:14:37,036 INFO 200/1000 queries, recall@10 so far 0.465, 78 ms per query
+2026-12-25 16:14:55,224 INFO  DONE   28/59 half-captions/bm25+reranker 1m58s recall@1=0.240 recall@5=0.338 recall@10=0.379 mrr@10=0.282 p95=155ms
+2026-12-25 16:14:55,226 INFO  START  half-captions/bm25+clip+rocchio+reranker
+2026-12-25 16:15:10,233 INFO  ALIVE  quality 28/59 done, 0 failed, about 19m56s left
+2026-12-25 16:15:10,235 INFO         | half-captions/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:15:10,236 INFO         | half-captions/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:15:10,236 INFO         | half-captions/bm25+clip+rocchio: 2026-12-25 16:15:08,494 INFO 600/1000 queries, recall@10 so far 0.450, 78 ms per query
+2026-12-25 16:15:10,236 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:15:35,750 INFO  DONE   29/59 half-captions/course 3m30s recall@1=0.134 recall@5=0.226 recall@10=0.277 mrr@10=0.173 p95=265ms
+2026-12-25 16:15:35,752 INFO  START  half-captions/bm25+laion
+2026-12-25 16:15:40,254 INFO  ALIVE  quality 29/59 done, 0 failed, about 19m09s left
+2026-12-25 16:15:40,255 INFO         | half-captions/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:15:40,255 INFO         | half-captions/bm25+clip+rocchio: 2026-12-25 16:15:32,736 INFO 900/1000 queries, recall@10 so far 0.434, 79 ms per query
+2026-12-25 16:15:40,256 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:15:40,256 INFO         | half-captions/bm25+laion: no output yet
+2026-12-25 16:15:42,258 INFO  DONE   30/59 half-captions/bm25+clip+rocchio 1m28s recall@1=0.172 recall@5=0.321 recall@10=0.435 mrr@10=0.243 p95=108ms
+2026-12-25 16:15:42,260 INFO  START  half-captions/bm25+laion+reranker
+2026-12-25 16:16:10,271 INFO  ALIVE  quality 30/59 done, 0 failed, about 18m23s left
+2026-12-25 16:16:10,273 INFO         | half-captions/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:16:10,274 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:16:10,274 INFO         | half-captions/bm25+laion: 2026-12-25 16:16:07,864 INFO 400/1000 queries, recall@10 so far 0.502, 63 ms per query
+2026-12-25 16:16:10,274 INFO         | half-captions/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 41.47it/s]
+2026-12-25 16:16:40,288 INFO  ALIVE  quality 30/59 done, 0 failed, about 18m52s left
+2026-12-25 16:16:40,290 INFO         | half-captions/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 50.36it/s]
+2026-12-25 16:16:40,291 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:  57%|█████▋    | 4/7 [00:00<00:00, 37.05it/s]
+2026-12-25 16:16:40,291 INFO         | half-captions/bm25+laion: 2026-12-25 16:16:39,538 INFO 900/1000 queries, recall@10 so far 0.507, 63 ms per query
+2026-12-25 16:16:40,292 INFO         | half-captions/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 43.05it/s]
+2026-12-25 16:16:47,797 INFO  DONE   31/59 half-captions/bm25+laion 1m12s recall@1=0.214 recall@5=0.374 recall@10=0.504 mrr@10=0.289 p95=90ms
+2026-12-25 16:16:47,799 INFO  START  half-captions/bm25+laion+rocchio
+2026-12-25 16:17:06,808 INFO  DONE   32/59 half-captions/bm25+clip+reranker 3m16s recall@1=0.244 recall@5=0.349 recall@10=0.399 mrr@10=0.290 p95=249ms
+2026-12-25 16:17:06,810 INFO  START  half-captions/bm25+laion+rocchio+reranker
+2026-12-25 16:17:10,311 INFO  ALIVE  quality 32/59 done, 0 failed, about 16m53s left
+2026-12-25 16:17:10,312 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 64.14it/s]
+2026-12-25 16:17:10,313 INFO         | half-captions/bm25+laion+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:17:10,313 INFO         | half-captions/bm25+laion+rocchio: 2026-12-25 16:17:03,775 INFO 100/1000 queries, recall@10 so far 0.420, 85 ms per query
+2026-12-25 16:17:10,314 INFO         | half-captions/bm25+laion+rocchio+reranker: no output yet
+2026-12-25 16:17:40,327 INFO  ALIVE  quality 32/59 done, 0 failed, about 17m18s left
+2026-12-25 16:17:40,328 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:17:40,330 INFO         | half-captions/bm25+laion+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:17:40,330 INFO         | half-captions/bm25+laion+rocchio: 2026-12-25 16:17:36,168 INFO 500/1000 queries, recall@10 so far 0.472, 82 ms per query
+2026-12-25 16:17:40,330 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:18:10,344 INFO  ALIVE  quality 32/59 done, 0 failed, about 17m44s left
+2026-12-25 16:18:10,346 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:18:10,347 INFO         | half-captions/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 35.43it/s]
+2026-12-25 16:18:10,347 INFO         | half-captions/bm25+laion+rocchio: 2026-12-25 16:18:08,317 INFO 900/1000 queries, recall@10 so far 0.472, 81 ms per query
+2026-12-25 16:18:10,348 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 40.10it/s]
+2026-12-25 16:18:17,851 INFO  DONE   33/59 half-captions/bm25+laion+rocchio 1m30s recall@1=0.205 recall@5=0.360 recall@10=0.472 mrr@10=0.276 p95=109ms
+2026-12-25 16:18:17,852 INFO  START  half-captions/bm25+siglip2
+2026-12-25 16:18:40,362 INFO  ALIVE  quality 33/59 done, 0 failed, about 16m57s left
+2026-12-25 16:18:40,364 INFO         | half-captions/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 44.10it/s]
+2026-12-25 16:18:40,365 INFO         | half-captions/bm25+laion+reranker: Batches:  57%|█████▋    | 4/7 [00:00<00:00, 37.50it/s]
+2026-12-25 16:18:40,365 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 60.11it/s]
+2026-12-25 16:18:40,366 INFO         | half-captions/bm25+siglip2: 2026-12-25 16:18:39,415 INFO 200/1000 queries, recall@10 so far 0.550, 65 ms per query
+2026-12-25 16:18:44,868 INFO  DONE   34/59 half-captions/bm25+clip+rocchio+reranker 3m49s recall@1=0.244 recall@5=0.346 recall@10=0.398 mrr@10=0.289 p95=286ms
+2026-12-25 16:18:44,870 INFO  START  half-captions/bm25+siglip2+reranker
+2026-12-25 16:19:10,381 INFO  ALIVE  quality 34/59 done, 0 failed, about 16m11s left
+2026-12-25 16:19:10,383 INFO         | half-captions/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 84.54it/s]
+2026-12-25 16:19:10,384 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:19:10,384 INFO         | half-captions/bm25+siglip2: 2026-12-25 16:19:05,544 INFO 600/1000 queries, recall@10 so far 0.542, 65 ms per query
+2026-12-25 16:19:10,384 INFO         | half-captions/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:19:13,386 INFO  DONE   35/59 half-captions/bm25+laion+reranker 3m31s recall@1=0.245 recall@5=0.350 recall@10=0.399 mrr@10=0.291 p95=261ms
+2026-12-25 16:19:13,388 INFO  START  half-captions/bm25+siglip2+rocchio
+2026-12-25 16:19:32,535 INFO  DONE   36/59 half-captions/bm25+siglip2 1m14s recall@1=0.244 recall@5=0.417 recall@10=0.540 mrr@10=0.321 p95=94ms
+2026-12-25 16:19:32,536 INFO  START  half-captions/bm25+siglip2+rocchio+reranker
+2026-12-25 16:19:40,566 INFO  ALIVE  quality 36/59 done, 0 failed, about 14m23s left
+2026-12-25 16:19:40,567 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches:  86%|████████▌ | 6/7 [00:00<00:00, 56.44it/s]
+2026-12-25 16:19:40,568 INFO         | half-captions/bm25+siglip2+reranker: Batches:  86%|████████▌ | 6/7 [00:00<00:00, 58.58it/s]
+2026-12-25 16:19:40,568 INFO         | half-captions/bm25+siglip2+rocchio: 2026-12-25 16:19:39,172 INFO 200/1000 queries, recall@10 so far 0.530, 87 ms per query
+2026-12-25 16:19:40,568 INFO         | half-captions/bm25+siglip2+rocchio+reranker: 2026-12-25 16:19:38,031 INFO BM25 index built for 15897 photos
+2026-12-25 16:20:10,582 INFO  ALIVE  quality 36/59 done, 0 failed, about 14m42s left
+2026-12-25 16:20:10,584 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 52.57it/s]
+2026-12-25 16:20:10,585 INFO         | half-captions/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:20:10,585 INFO         | half-captions/bm25+siglip2+rocchio: 2026-12-25 16:20:05,071 INFO 500/1000 queries, recall@10 so far 0.520, 87 ms per query
+2026-12-25 16:20:10,585 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches:  86%|████████▌ | 6/7 [00:00<00:00, 55.41it/s]
+2026-12-25 16:20:40,601 INFO  ALIVE  quality 36/59 done, 0 failed, about 15m01s left
+2026-12-25 16:20:40,603 INFO         | half-captions/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:20:40,604 INFO         | half-captions/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:20:40,604 INFO         | half-captions/bm25+siglip2+rocchio: 2026-12-25 16:20:39,581 INFO 900/1000 queries, recall@10 so far 0.517, 86 ms per query
+2026-12-25 16:20:40,605 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:20:49,111 INFO  DONE   37/59 half-captions/bm25+siglip2+rocchio 1m35s recall@1=0.234 recall@5=0.405 recall@10=0.512 mrr@10=0.308 p95=115ms
+2026-12-25 16:20:49,114 INFO  START  half-captions/clip
+2026-12-25 16:20:55,618 INFO  DONE   38/59 half-captions/bm25+laion+rocchio+reranker 3m48s recall@1=0.244 recall@5=0.351 recall@10=0.400 mrr@10=0.290 p95=280ms
+2026-12-25 16:20:55,619 INFO  START  half-captions/clip+reranker
+2026-12-25 16:21:10,625 INFO  ALIVE  quality 38/59 done, 0 failed, about 13m16s left
+2026-12-25 16:21:10,627 INFO         | half-captions/bm25+siglip2+reranker: Batches:  57%|█████▋    | 4/7 [00:00<00:00, 38.56it/s]
+2026-12-25 16:21:10,628 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 39.99it/s]
+2026-12-25 16:21:10,628 INFO         | half-captions/clip: 2026-12-25 16:21:09,622 INFO 700/1000 queries, recall@10 so far 0.501, 19 ms per query
+2026-12-25 16:21:10,628 INFO         | half-captions/clip+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 36.63it/s]
+2026-12-25 16:21:17,632 INFO  DONE   39/59 half-captions/clip 0m28s recall@1=0.217 recall@5=0.399 recall@10=0.491 mrr@10=0.296 p95=27ms
+2026-12-25 16:21:17,634 INFO  START  half-captions/clip+rocchio
+2026-12-25 16:21:40,643 INFO  ALIVE  quality 39/59 done, 0 failed, about 12m34s left
+2026-12-25 16:21:40,645 INFO         | half-captions/bm25+siglip2+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 47.48it/s]
+2026-12-25 16:21:40,646 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 6/6 [00:00<00:00, 42.99it/s]
+2026-12-25 16:21:40,647 INFO         | half-captions/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:21:40,647 INFO         | half-captions/clip+rocchio: 2026-12-25 16:21:38,581 INFO 400/1000 queries, recall@10 so far 0.480, 35 ms per query
+2026-12-25 16:22:01,657 INFO  DONE   40/59 half-captions/clip+rocchio 0m44s recall@1=0.162 recall@5=0.336 recall@10=0.456 mrr@10=0.240 p95=45ms
+2026-12-25 16:22:01,659 INFO  START  half-captions/clip+rocchio+reranker
+2026-12-25 16:22:10,664 INFO  ALIVE  quality 40/59 done, 0 failed, about 11m53s left
+2026-12-25 16:22:10,666 INFO         | half-captions/bm25+siglip2+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:22:10,667 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches:  57%|█████▋    | 4/7 [00:00<00:00, 37.94it/s]
+2026-12-25 16:22:10,668 INFO         | half-captions/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:22:10,668 INFO         | half-captions/clip+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 37.80it/s]
+2026-12-25 16:22:20,674 INFO  DONE   41/59 half-captions/bm25+siglip2+reranker 3m35s recall@1=0.243 recall@5=0.349 recall@10=0.405 mrr@10=0.290 p95=271ms
+2026-12-25 16:22:20,676 INFO  START  half-captions/laion
+2026-12-25 16:22:40,686 INFO  ALIVE  quality 41/59 done, 0 failed, about 11m12s left
+2026-12-25 16:22:40,687 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:22:40,689 INFO         | half-captions/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:22:40,689 INFO         | half-captions/clip+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 50.64it/s]
+2026-12-25 16:22:40,689 INFO         | half-captions/laion: 2026-12-25 16:22:39,395 INFO 600/1000 queries, recall@10 so far 0.612, 19 ms per query
+2026-12-25 16:22:46,694 INFO  DONE   42/59 half-captions/clip+reranker 1m51s recall@1=0.237 recall@5=0.341 recall@10=0.381 mrr@10=0.283 p95=141ms
+2026-12-25 16:22:46,696 INFO  START  half-captions/laion+reranker
+2026-12-25 16:22:48,698 INFO  DONE   43/59 half-captions/laion 0m28s recall@1=0.269 recall@5=0.497 recall@10=0.591 mrr@10=0.366 p95=26ms
+2026-12-25 16:22:48,699 INFO  START  half-captions/laion+rocchio
+2026-12-25 16:23:10,709 INFO  ALIVE  quality 43/59 done, 0 failed, about 9m41s left
+2026-12-25 16:23:10,711 INFO         | half-captions/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:00<00:00, 44.85it/s]
+2026-12-25 16:23:10,712 INFO         | half-captions/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:23:10,712 INFO         | half-captions/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:23:10,712 INFO         | half-captions/laion+rocchio: 2026-12-25 16:23:07,542 INFO 300/1000 queries, recall@10 so far 0.580, 38 ms per query
+2026-12-25 16:23:34,725 INFO  DONE   44/59 half-captions/laion+rocchio 0m46s recall@1=0.213 recall@5=0.430 recall@10=0.557 mrr@10=0.309 p95=44ms
+2026-12-25 16:23:34,727 INFO  START  half-captions/laion+rocchio+reranker
+2026-12-25 16:23:40,730 INFO  ALIVE  quality 44/59 done, 0 failed, about 9m02s left
+2026-12-25 16:23:40,731 INFO         | half-captions/bm25+siglip2+rocchio+reranker: 2026-12-25 16:23:39,589 INFO Finished: {'recall@1': 0.243, 'recall@5': 0.347, 'recall@10': 0.4, 'mrr@10': 0.289}
+2026-12-25 16:23:40,732 INFO         | half-captions/clip+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:23:40,733 INFO         | half-captions/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:23:40,733 INFO         | half-captions/laion+rocchio+reranker: 2026-12-25 16:23:40,541 INFO BM25 index built for 15897 photos
+2026-12-25 16:23:41,234 INFO  DONE   45/59 half-captions/bm25+siglip2+rocchio+reranker 4m08s recall@1=0.243 recall@5=0.347 recall@10=0.400 mrr@10=0.289 p95=300ms
+2026-12-25 16:23:41,236 INFO  START  half-captions/siglip2
+2026-12-25 16:24:10,254 INFO  DONE   46/59 half-captions/clip+rocchio+reranker 2m08s recall@1=0.226 recall@5=0.329 recall@10=0.362 mrr@10=0.269 p95=153ms
+2026-12-25 16:24:10,257 INFO  START  half-captions/siglip2+reranker
+2026-12-25 16:24:10,757 INFO  ALIVE  quality 46/59 done, 0 failed, about 7m38s left
+2026-12-25 16:24:10,758 INFO         | half-captions/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:24:10,759 INFO         | half-captions/laion+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 103.44it/s]
+2026-12-25 16:24:10,759 INFO         | half-captions/siglip2: 2026-12-25 16:24:10,458 INFO Finished: {'recall@1': 0.392, 'recall@5': 0.631, 'recall@10': 0.71, 'mrr@10': 0.4932}
+2026-12-25 16:24:10,759 INFO         | half-captions/siglip2+reranker: no output yet
+2026-12-25 16:24:12,261 INFO  DONE   47/59 half-captions/siglip2 0m31s recall@1=0.392 recall@5=0.631 recall@10=0.710 mrr@10=0.493 p95=26ms
+2026-12-25 16:24:12,263 INFO  START  half-captions/siglip2+rocchio
+2026-12-25 16:24:30,774 INFO  DONE   48/59 half-captions/laion+reranker 1m44s recall@1=0.250 recall@5=0.360 recall@10=0.398 mrr@10=0.297 p95=125ms
+2026-12-25 16:24:30,776 INFO  START  half-captions/siglip2+rocchio+reranker
+2026-12-25 16:24:40,781 INFO  ALIVE  quality 48/59 done, 0 failed, about 6m18s left
+2026-12-25 16:24:40,782 INFO         | half-captions/laion+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 48.23it/s]
+2026-12-25 16:24:40,782 INFO         | half-captions/siglip2+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:24:40,783 INFO         | half-captions/siglip2+rocchio: 2026-12-25 16:24:40,418 INFO 600/1000 queries, recall@10 so far 0.677, 33 ms per query
+2026-12-25 16:24:40,783 INFO         | half-captions/siglip2+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 51.84it/s]
+2026-12-25 16:24:55,292 INFO  DONE   49/59 half-captions/siglip2+rocchio 0m43s recall@1=0.336 recall@5=0.569 recall@10=0.679 mrr@10=0.437 p95=39ms
+2026-12-25 16:24:55,294 INFO  START  image/course
+2026-12-25 16:25:10,803 INFO  ALIVE  quality 49/59 done, 0 failed, about 5m43s left
+2026-12-25 16:25:10,804 INFO         | half-captions/laion+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:25:10,805 INFO         | half-captions/siglip2+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:25:10,805 INFO         | half-captions/siglip2+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:25:10,805 INFO         | image/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 16:25:40,823 INFO  DONE   50/59 half-captions/laion+rocchio+reranker 2m06s recall@1=0.243 recall@5=0.345 recall@10=0.385 mrr@10=0.288 p95=144ms
+2026-12-25 16:25:40,823 INFO  DONE   51/59 image/course 0m45s recall@1=0.925 recall@5=0.940 recall@10=0.955 mrr@10=0.932 p95=183ms
+2026-12-25 16:25:40,824 INFO  ALIVE  quality 51/59 done, 0 failed, about 4m28s left
+2026-12-25 16:25:40,825 INFO         | half-captions/siglip2+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 65.91it/s]
+2026-12-25 16:25:40,825 INFO         | half-captions/siglip2+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:00<00:00, 78.01it/s]
+2026-12-25 16:25:40,827 INFO  START  image/clip
+2026-12-25 16:25:40,829 INFO  START  image/clip+rocchio
+2026-12-25 16:25:53,838 INFO  DONE   52/59 half-captions/siglip2+reranker 1m43s recall@1=0.262 recall@5=0.380 recall@10=0.423 mrr@10=0.312 p95=120ms
+2026-12-25 16:25:53,840 INFO  START  image/laion
+2026-12-25 16:25:54,841 INFO  DONE   53/59 image/clip 0m14s recall@1=0.985 recall@5=0.995 recall@10=1.000 mrr@10=0.991 p95=23ms
+2026-12-25 16:25:54,843 INFO  START  image/laion+rocchio
+2026-12-25 16:25:57,846 INFO  DONE   54/59 image/clip+rocchio 0m17s recall@1=0.955 recall@5=0.980 recall@10=0.995 mrr@10=0.966 p95=40ms
+2026-12-25 16:25:57,849 INFO  START  image/siglip2
+2026-12-25 16:26:06,355 INFO  DONE   55/59 image/laion 0m12s recall@1=1.000 recall@5=1.000 recall@10=1.000 mrr@10=1.000 p95=18ms
+2026-12-25 16:26:06,358 INFO  START  image/siglip2+rocchio
+2026-12-25 16:26:10,360 INFO  DONE   56/59 image/laion+rocchio 0m15s recall@1=0.995 recall@5=0.995 recall@10=1.000 mrr@10=0.996 p95=33ms
+2026-12-25 16:26:10,861 INFO  ALIVE  quality 56/59 done, 0 failed, about 1m33s left
+2026-12-25 16:26:10,862 INFO         | half-captions/siglip2+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 16:26:10,862 INFO         | image/siglip2: 2026-12-25 16:26:10,553 INFO 160/200 queries, recall@10 so far 1.000, 21 ms per query
+2026-12-25 16:26:10,863 INFO         | image/siglip2+rocchio: no output yet
+2026-12-25 16:26:13,365 INFO  DONE   57/59 image/siglip2 0m15s recall@1=0.995 recall@5=1.000 recall@10=1.000 mrr@10=0.998 p95=27ms
+2026-12-25 16:26:25,873 INFO  DONE   58/59 image/siglip2+rocchio 0m19s recall@1=0.995 recall@5=1.000 recall@10=1.000 mrr@10=0.997 p95=44ms
+2026-12-25 16:26:28,375 INFO  DONE   59/59 half-captions/siglip2+rocchio+reranker 1m57s recall@1=0.253 recall@5=0.358 recall@10=0.403 mrr@10=0.300 p95=145ms
+2026-12-25 16:26:28,526 INFO  PHASE latency: 27 jobs, 0 done before
+2026-12-25 16:26:28,528 INFO  START  latency/course
+2026-12-25 16:26:58,540 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:26:58,540 INFO         | latency/course: Batches:  57%|█████▋    | 4/7 [00:01<00:00,  3.22it/s]
+2026-12-25 16:27:28,555 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:27:28,556 INFO         | latency/course: Batches:  50%|█████     | 3/6 [00:00<00:00,  5.14it/s]
+2026-12-25 16:27:58,567 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:27:58,568 INFO         | latency/course: Batches:  29%|██▊       | 2/7 [00:00<00:01,  4.29it/s]
+2026-12-25 16:28:28,579 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:28:28,580 INFO         | latency/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:28:58,591 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:28:58,592 INFO         | latency/course: Batches:  57%|█████▋    | 4/7 [00:00<00:00,  5.90it/s]
+2026-12-25 16:29:28,605 INFO  ALIVE  latency 0/27 done, 0 failed, about unknown left
+2026-12-25 16:29:28,606 INFO         | latency/course: Batches:  86%|████████▌ | 6/7 [00:01<00:00,  5.13it/s]
+2026-12-25 16:29:31,608 INFO  DONE   1/27 latency/course 3m03s recall@1=0.180 recall@5=0.330 recall@10=0.450 mrr@10=0.248 p95=2172ms
+2026-12-25 16:29:31,610 INFO  START  latency/bm25
+2026-12-25 16:29:51,115 INFO  DONE   2/27 latency/bm25 0m19s recall@1=0.230 recall@5=0.370 recall@10=0.470 mrr@10=0.290 p95=178ms
+2026-12-25 16:29:51,117 INFO  START  latency/bm25+reranker
+2026-12-25 16:29:58,619 INFO  ALIVE  latency 2/27 done, 0 failed, about 43m46s left
+2026-12-25 16:29:58,620 INFO         | latency/bm25+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.25it/s]
+2026-12-25 16:30:28,632 INFO  ALIVE  latency 2/27 done, 0 failed, about 50m01s left
+2026-12-25 16:30:28,632 INFO         | latency/bm25+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.40it/s]
+2026-12-25 16:30:58,644 INFO  ALIVE  latency 2/27 done, 0 failed, about 56m16s left
+2026-12-25 16:30:58,644 INFO         | latency/bm25+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.81it/s]
+2026-12-25 16:31:28,656 INFO  ALIVE  latency 2/27 done, 0 failed, about 62m31s left
+2026-12-25 16:31:28,657 INFO         | latency/bm25+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  2.15it/s]
+2026-12-25 16:31:58,669 INFO  ALIVE  latency 2/27 done, 0 failed, about 68m46s left
+2026-12-25 16:31:58,669 INFO         | latency/bm25+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.11it/s]
+2026-12-25 16:32:28,681 INFO  ALIVE  latency 2/27 done, 0 failed, about 75m01s left
+2026-12-25 16:32:28,682 INFO         | latency/bm25+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.05it/s]
+2026-12-25 16:32:58,691 INFO  ALIVE  latency 2/27 done, 0 failed, about 81m17s left
+2026-12-25 16:32:58,692 INFO         | latency/bm25+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.19it/s]
+2026-12-25 16:33:10,197 INFO  DONE   3/27 latency/bm25+reranker 3m19s recall@1=0.370 recall@5=0.500 recall@10=0.590 mrr@10=0.434 p95=2483ms
+2026-12-25 16:33:10,199 INFO  START  latency/bm25+clip
+2026-12-25 16:33:28,706 INFO  ALIVE  latency 3/27 done, 0 failed, about 56m01s left
+2026-12-25 16:33:28,706 INFO         | latency/bm25+clip: 2026-12-25 16:33:28,119 INFO 70/100 queries, recall@10 so far 0.671, 153 ms per query
+2026-12-25 16:33:33,709 INFO  DONE   4/27 latency/bm25+clip 0m23s recall@1=0.280 recall@5=0.580 recall@10=0.660 mrr@10=0.393 p95=228ms
+2026-12-25 16:33:33,711 INFO  START  latency/bm25+clip+reranker
+2026-12-25 16:33:58,722 INFO  ALIVE  latency 4/27 done, 0 failed, about 43m08s left
+2026-12-25 16:33:58,722 INFO         | latency/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:34:28,735 INFO  ALIVE  latency 4/27 done, 0 failed, about 46m01s left
+2026-12-25 16:34:28,735 INFO         | latency/bm25+clip+reranker: Batches: 100%|██████████| 7/7 [00:03<00:00,  1.93it/s]
+2026-12-25 16:34:58,747 INFO  ALIVE  latency 4/27 done, 0 failed, about 48m53s left
+2026-12-25 16:34:58,748 INFO         | latency/bm25+clip+reranker: Batches:  71%|███████▏  | 5/7 [00:02<00:01,  1.93it/s]
+2026-12-25 16:35:28,760 INFO  ALIVE  latency 4/27 done, 0 failed, about 51m46s left
+2026-12-25 16:35:28,760 INFO         | latency/bm25+clip+reranker: Batches:  14%|█▍        | 1/7 [00:00<00:02,  2.25it/s]
+2026-12-25 16:35:58,770 INFO  ALIVE  latency 4/27 done, 0 failed, about 54m38s left
+2026-12-25 16:35:58,771 INFO         | latency/bm25+clip+reranker: Batches:  33%|███▎      | 2/6 [00:01<00:02,  1.97it/s]
+2026-12-25 16:36:28,781 INFO  ALIVE  latency 4/27 done, 0 failed, about 57m31s left
+2026-12-25 16:36:28,782 INFO         | latency/bm25+clip+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:01,  1.72it/s]
+2026-12-25 16:36:58,794 INFO  ALIVE  latency 4/27 done, 0 failed, about 60m24s left
+2026-12-25 16:36:58,795 INFO         | latency/bm25+clip+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:02,  1.76it/s]
+2026-12-25 16:37:28,809 INFO  ALIVE  latency 4/27 done, 0 failed, about 63m16s left
+2026-12-25 16:37:28,810 INFO         | latency/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:37:58,821 INFO  ALIVE  latency 4/27 done, 0 failed, about 66m09s left
+2026-12-25 16:37:58,822 INFO         | latency/bm25+clip+reranker: Batches:  57%|█████▋    | 4/7 [00:01<00:01,  2.12it/s]
+2026-12-25 16:38:28,832 INFO  ALIVE  latency 4/27 done, 0 failed, about 69m01s left
+2026-12-25 16:38:28,833 INFO         | latency/bm25+clip+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:38:58,847 INFO  ALIVE  latency 4/27 done, 0 failed, about 71m54s left
+2026-12-25 16:38:58,848 INFO         | latency/bm25+clip+reranker: Batches:  57%|█████▋    | 4/7 [00:01<00:01,  2.26it/s]
+2026-12-25 16:39:27,860 INFO  DONE   5/27 latency/bm25+clip+reranker 5m54s recall@1=0.370 recall@5=0.520 recall@10=0.630 mrr@10=0.442 p95=4208ms
+2026-12-25 16:39:27,862 INFO  START  latency/bm25+clip+rocchio
+2026-12-25 16:39:28,862 INFO  ALIVE  latency 5/27 done, 0 failed, about 57m13s left
+2026-12-25 16:39:28,862 INFO         | latency/bm25+clip+rocchio: no output yet
+2026-12-25 16:39:52,374 INFO  DONE   6/27 latency/bm25+clip+rocchio 0m24s recall@1=0.280 recall@5=0.470 recall@10=0.600 mrr@10=0.371 p95=225ms
+2026-12-25 16:39:52,376 INFO  START  latency/bm25+clip+rocchio+reranker
+2026-12-25 16:39:58,879 INFO  ALIVE  latency 6/27 done, 0 failed, about 47m16s left
+2026-12-25 16:39:58,879 INFO         | latency/bm25+clip+rocchio+reranker: 2026-12-25 16:39:58,733 INFO BM25 index built for 31783 photos
+2026-12-25 16:40:28,888 INFO  ALIVE  latency 6/27 done, 0 failed, about 49m01s left
+2026-12-25 16:40:28,889 INFO         | latency/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:40:58,896 INFO  ALIVE  latency 6/27 done, 0 failed, about 50m46s left
+2026-12-25 16:40:58,896 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:01,  1.59it/s]
+2026-12-25 16:41:28,903 INFO  ALIVE  latency 6/27 done, 0 failed, about 52m31s left
+2026-12-25 16:41:28,904 INFO         | latency/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:03<00:00,  2.17it/s]
+2026-12-25 16:41:58,910 INFO  ALIVE  latency 6/27 done, 0 failed, about 54m16s left
+2026-12-25 16:41:58,911 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  33%|███▎      | 2/6 [00:00<00:01,  2.40it/s]
+2026-12-25 16:42:28,917 INFO  ALIVE  latency 6/27 done, 0 failed, about 56m01s left
+2026-12-25 16:42:28,917 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  86%|████████▌ | 6/7 [00:04<00:00,  1.49it/s]
+2026-12-25 16:42:58,924 INFO  ALIVE  latency 6/27 done, 0 failed, about 57m46s left
+2026-12-25 16:42:58,925 INFO         | latency/bm25+clip+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:02<00:00,  2.51it/s]
+2026-12-25 16:43:28,931 INFO  ALIVE  latency 6/27 done, 0 failed, about 59m31s left
+2026-12-25 16:43:28,931 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  50%|█████     | 3/6 [00:01<00:01,  1.79it/s]
+2026-12-25 16:43:58,936 INFO  ALIVE  latency 6/27 done, 0 failed, about 61m16s left
+2026-12-25 16:43:58,937 INFO         | latency/bm25+clip+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:44:28,945 INFO  ALIVE  latency 6/27 done, 0 failed, about 63m01s left
+2026-12-25 16:44:28,946 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  83%|████████▎ | 5/6 [00:02<00:00,  1.86it/s]
+2026-12-25 16:44:58,956 INFO  ALIVE  latency 6/27 done, 0 failed, about 64m46s left
+2026-12-25 16:44:58,957 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  29%|██▊       | 2/7 [00:01<00:02,  1.67it/s]
+2026-12-25 16:45:28,964 INFO  ALIVE  latency 6/27 done, 0 failed, about 66m31s left
+2026-12-25 16:45:28,965 INFO         | latency/bm25+clip+rocchio+reranker: Batches:  50%|█████     | 3/6 [00:01<00:01,  2.19it/s]
+2026-12-25 16:45:51,470 INFO  DONE   7/27 latency/bm25+clip+rocchio+reranker 5m59s recall@1=0.370 recall@5=0.510 recall@10=0.620 mrr@10=0.441 p95=4333ms
+2026-12-25 16:45:51,472 INFO  START  latency/bm25+laion
+2026-12-25 16:45:58,975 INFO  ALIVE  latency 7/27 done, 0 failed, about 55m44s left
+2026-12-25 16:45:58,975 INFO         | latency/bm25+laion: 2026-12-25 16:45:58,346 INFO Loaded bm25+laion in 5.9 s
+2026-12-25 16:46:15,483 INFO  DONE   8/27 latency/bm25+laion 0m24s recall@1=0.280 recall@5=0.580 recall@10=0.670 mrr@10=0.397 p95=230ms
+2026-12-25 16:46:15,485 INFO  START  latency/bm25+laion+reranker
+2026-12-25 16:46:28,990 INFO  ALIVE  latency 8/27 done, 0 failed, about 47m31s left
+2026-12-25 16:46:28,991 INFO         | latency/bm25+laion+reranker: Batches: 100%|██████████| 7/7 [00:03<00:00,  2.21it/s]
+2026-12-25 16:46:59,002 INFO  ALIVE  latency 8/27 done, 0 failed, about 48m42s left
+2026-12-25 16:46:59,003 INFO         | latency/bm25+laion+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:01,  1.96it/s]
+2026-12-25 16:47:29,013 INFO  ALIVE  latency 8/27 done, 0 failed, about 49m53s left
+2026-12-25 16:47:29,013 INFO         | latency/bm25+laion+reranker: Batches:  67%|██████▋   | 4/6 [00:01<00:00,  2.19it/s]
+2026-12-25 16:47:59,025 INFO  ALIVE  latency 8/27 done, 0 failed, about 51m04s left
+2026-12-25 16:47:59,025 INFO         | latency/bm25+laion+reranker: Batches:  17%|█▋        | 1/6 [00:00<00:02,  2.17it/s]
+2026-12-25 16:48:29,037 INFO  ALIVE  latency 8/27 done, 0 failed, about 52m16s left
+2026-12-25 16:48:29,037 INFO         | latency/bm25+laion+reranker: Batches:  86%|████████▌ | 6/7 [00:02<00:00,  2.13it/s]
+2026-12-25 16:48:59,044 INFO  ALIVE  latency 8/27 done, 0 failed, about 53m27s left
+2026-12-25 16:48:59,045 INFO         | latency/bm25+laion+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.02it/s]
+2026-12-25 16:49:29,052 INFO  ALIVE  latency 8/27 done, 0 failed, about 54m38s left
+2026-12-25 16:49:29,053 INFO         | latency/bm25+laion+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:49:59,060 INFO  ALIVE  latency 8/27 done, 0 failed, about 55m50s left
+2026-12-25 16:49:59,061 INFO         | latency/bm25+laion+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.14it/s]
+2026-12-25 16:50:29,067 INFO  ALIVE  latency 8/27 done, 0 failed, about 57m01s left
+2026-12-25 16:50:29,068 INFO         | latency/bm25+laion+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:50:59,077 INFO  ALIVE  latency 8/27 done, 0 failed, about 58m12s left
+2026-12-25 16:50:59,078 INFO         | latency/bm25+laion+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 16:51:29,090 INFO  ALIVE  latency 8/27 done, 0 failed, about 59m23s left
+2026-12-25 16:51:29,091 INFO         | latency/bm25+laion+reranker: Batches:  14%|█▍        | 1/7 [00:00<00:03,  1.87it/s]
+2026-12-25 16:51:59,098 INFO  ALIVE  latency 8/27 done, 0 failed, about 60m35s left
+2026-12-25 16:51:59,099 INFO         | latency/bm25+laion+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:02,  1.48it/s]
+2026-12-25 16:52:14,103 INFO  DONE   9/27 latency/bm25+laion+reranker 5m58s recall@1=0.370 recall@5=0.510 recall@10=0.620 mrr@10=0.441 p95=4359ms
+2026-12-25 16:52:14,105 INFO  START  latency/bm25+laion+rocchio
+2026-12-25 16:52:29,110 INFO  ALIVE  latency 9/27 done, 0 failed, about 52m01s left
+2026-12-25 16:52:29,111 INFO         | latency/bm25+laion+rocchio: 2026-12-25 16:52:27,653 INFO 40/100 queries, recall@10 so far 0.725, 157 ms per query
+2026-12-25 16:52:38,615 INFO  DONE   10/27 latency/bm25+laion+rocchio 0m24s recall@1=0.270 recall@5=0.560 recall@10=0.640 mrr@10=0.381 p95=234ms
+2026-12-25 16:52:38,617 INFO  START  latency/bm25+laion+rocchio+reranker
+2026-12-25 16:52:59,124 INFO  ALIVE  latency 10/27 done, 0 failed, about 45m04s left
+2026-12-25 16:52:59,125 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  14%|█▍        | 1/7 [00:00<00:03,  1.51it/s]
+2026-12-25 16:53:29,136 INFO  ALIVE  latency 10/27 done, 0 failed, about 45m55s left
+2026-12-25 16:53:29,136 INFO         | latency/bm25+laion+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 16:53:59,149 INFO  ALIVE  latency 10/27 done, 0 failed, about 46m46s left
+2026-12-25 16:53:59,149 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:01,  1.69it/s]
+2026-12-25 16:54:29,161 INFO  ALIVE  latency 10/27 done, 0 failed, about 47m37s left
+2026-12-25 16:54:29,162 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  71%|███████▏  | 5/7 [00:02<00:01,  1.77it/s]
+2026-12-25 16:54:59,174 INFO  ALIVE  latency 10/27 done, 0 failed, about 48m28s left
+2026-12-25 16:54:59,175 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.69it/s]
+2026-12-25 16:55:29,188 INFO  ALIVE  latency 10/27 done, 0 failed, about 49m19s left
+2026-12-25 16:55:29,189 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  29%|██▊       | 2/7 [00:00<00:02,  2.10it/s]
+2026-12-25 16:55:59,202 INFO  ALIVE  latency 10/27 done, 0 failed, about 50m10s left
+2026-12-25 16:55:59,202 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  29%|██▊       | 2/7 [00:01<00:02,  1.93it/s]
+2026-12-25 16:56:29,215 INFO  ALIVE  latency 10/27 done, 0 failed, about 51m01s left
+2026-12-25 16:56:29,216 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  71%|███████▏  | 5/7 [00:02<00:00,  2.15it/s]
+2026-12-25 16:56:59,228 INFO  ALIVE  latency 10/27 done, 0 failed, about 51m52s left
+2026-12-25 16:56:59,229 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  67%|██████▋   | 4/6 [00:01<00:00,  2.18it/s]
+2026-12-25 16:57:29,241 INFO  ALIVE  latency 10/27 done, 0 failed, about 52m43s left
+2026-12-25 16:57:29,242 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:02,  1.99it/s]
+2026-12-25 16:57:59,253 INFO  ALIVE  latency 10/27 done, 0 failed, about 53m34s left
+2026-12-25 16:57:59,254 INFO         | latency/bm25+laion+rocchio+reranker: Batches:  86%|████████▌ | 6/7 [00:02<00:00,  2.16it/s]
+2026-12-25 16:58:23,264 INFO  DONE   11/27 latency/bm25+laion+rocchio+reranker 5m44s recall@1=0.370 recall@5=0.520 recall@10=0.620 mrr@10=0.443 p95=4222ms
+2026-12-25 16:58:23,266 INFO  START  latency/bm25+siglip2
+2026-12-25 16:58:29,267 INFO  ALIVE  latency 11/27 done, 0 failed, about 46m33s left
+2026-12-25 16:58:29,268 INFO         | latency/bm25+siglip2: 2026-12-25 16:58:28,424 INFO Loading pipeline bm25+siglip2 on cpu
+2026-12-25 16:58:54,777 INFO  DONE   12/27 latency/bm25+siglip2 0m31s recall@1=0.380 recall@5=0.550 recall@10=0.700 mrr@10=0.459 p95=285ms
+2026-12-25 16:58:54,780 INFO  START  latency/bm25+siglip2+reranker
+2026-12-25 16:58:59,281 INFO  ALIVE  latency 12/27 done, 0 failed, about 40m38s left
+2026-12-25 16:58:59,281 INFO         | latency/bm25+siglip2+reranker: no output yet
+2026-12-25 16:59:29,290 INFO  ALIVE  latency 12/27 done, 0 failed, about 41m15s left
+2026-12-25 16:59:29,291 INFO         | latency/bm25+siglip2+reranker: Batches:  71%|███████▏  | 5/7 [00:02<00:01,  1.95it/s]
+2026-12-25 16:59:59,301 INFO  ALIVE  latency 12/27 done, 0 failed, about 41m53s left
+2026-12-25 16:59:59,302 INFO         | latency/bm25+siglip2+reranker: Batches:  29%|██▊       | 2/7 [00:00<00:02,  2.19it/s]
+2026-12-25 17:00:29,311 INFO  ALIVE  latency 12/27 done, 0 failed, about 42m30s left
+2026-12-25 17:00:29,312 INFO         | latency/bm25+siglip2+reranker: Batches:  57%|█████▋    | 4/7 [00:02<00:01,  1.98it/s]
+2026-12-25 17:00:59,323 INFO  ALIVE  latency 12/27 done, 0 failed, about 43m08s left
+2026-12-25 17:00:59,324 INFO         | latency/bm25+siglip2+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 17:01:29,336 INFO  ALIVE  latency 12/27 done, 0 failed, about 43m46s left
+2026-12-25 17:01:29,337 INFO         | latency/bm25+siglip2+reranker: Batches:  17%|█▋        | 1/6 [00:00<00:02,  2.14it/s]
+2026-12-25 17:01:59,348 INFO  ALIVE  latency 12/27 done, 0 failed, about 44m23s left
+2026-12-25 17:01:59,348 INFO         | latency/bm25+siglip2+reranker: Batches:  33%|███▎      | 2/6 [00:01<00:02,  1.92it/s]
+2026-12-25 17:02:29,358 INFO  ALIVE  latency 12/27 done, 0 failed, about 45m01s left
+2026-12-25 17:02:29,359 INFO         | latency/bm25+siglip2+reranker: Batches:  71%|███████▏  | 5/7 [00:02<00:01,  1.86it/s]
+2026-12-25 17:02:59,371 INFO  ALIVE  latency 12/27 done, 0 failed, about 45m38s left
+2026-12-25 17:02:59,372 INFO         | latency/bm25+siglip2+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.02it/s]
+2026-12-25 17:03:29,384 INFO  ALIVE  latency 12/27 done, 0 failed, about 46m16s left
+2026-12-25 17:03:29,385 INFO         | latency/bm25+siglip2+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.07it/s]
+2026-12-25 17:03:59,397 INFO  ALIVE  latency 12/27 done, 0 failed, about 46m53s left
+2026-12-25 17:03:59,398 INFO         | latency/bm25+siglip2+reranker: Batches:  17%|█▋        | 1/6 [00:00<00:01,  2.66it/s]
+2026-12-25 17:04:29,410 INFO  ALIVE  latency 12/27 done, 0 failed, about 47m31s left
+2026-12-25 17:04:29,411 INFO         | latency/bm25+siglip2+reranker: Batches:  14%|█▍        | 1/7 [00:00<00:02,  2.20it/s]
+2026-12-25 17:04:50,919 INFO  DONE   13/27 latency/bm25+siglip2+reranker 5m56s recall@1=0.370 recall@5=0.520 recall@10=0.620 mrr@10=0.443 p95=4294ms
+2026-12-25 17:04:50,921 INFO  START  latency/bm25+siglip2+rocchio
+2026-12-25 17:04:59,423 INFO  ALIVE  latency 13/27 done, 0 failed, about 41m28s left
+2026-12-25 17:04:59,424 INFO         | latency/bm25+siglip2+rocchio: 2026-12-25 17:04:58,852 INFO Loaded bm25+siglip2+rocchio in 7.0 s
+2026-12-25 17:05:21,931 INFO  DONE   14/27 latency/bm25+siglip2+rocchio 0m31s recall@1=0.330 recall@5=0.580 recall@10=0.690 mrr@10=0.431 p95=278ms
+2026-12-25 17:05:21,933 INFO  START  latency/bm25+siglip2+rocchio+reranker
+2026-12-25 17:05:29,435 INFO  ALIVE  latency 14/27 done, 0 failed, about 36m13s left
+2026-12-25 17:05:29,436 INFO         | latency/bm25+siglip2+rocchio+reranker: 2026-12-25 17:05:28,444 INFO BM25 index built for 31783 photos
+2026-12-25 17:05:59,448 INFO  ALIVE  latency 14/27 done, 0 failed, about 36m41s left
+2026-12-25 17:05:59,449 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  67%|██████▋   | 4/6 [00:02<00:01,  1.85it/s]
+2026-12-25 17:06:29,460 INFO  ALIVE  latency 14/27 done, 0 failed, about 37m09s left
+2026-12-25 17:06:29,461 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:02,  1.83it/s]
+2026-12-25 17:06:59,472 INFO  ALIVE  latency 14/27 done, 0 failed, about 37m37s left
+2026-12-25 17:06:59,473 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 17:07:29,487 INFO  ALIVE  latency 14/27 done, 0 failed, about 38m05s left
+2026-12-25 17:07:29,488 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 17:07:59,498 INFO  ALIVE  latency 14/27 done, 0 failed, about 38m33s left
+2026-12-25 17:07:59,498 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.20it/s]
+2026-12-25 17:08:29,508 INFO  ALIVE  latency 14/27 done, 0 failed, about 39m00s left
+2026-12-25 17:08:29,509 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches: 100%|██████████| 7/7 [00:02<00:00,  2.35it/s]
+2026-12-25 17:08:59,519 INFO  ALIVE  latency 14/27 done, 0 failed, about 39m28s left
+2026-12-25 17:08:59,520 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  33%|███▎      | 2/6 [00:00<00:01,  2.21it/s]
+2026-12-25 17:09:29,532 INFO  ALIVE  latency 14/27 done, 0 failed, about 39m56s left
+2026-12-25 17:09:29,532 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  14%|█▍        | 1/7 [00:00<00:02,  2.08it/s]
+2026-12-25 17:09:59,544 INFO  ALIVE  latency 14/27 done, 0 failed, about 40m24s left
+2026-12-25 17:09:59,545 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  17%|█▋        | 1/6 [00:00<00:02,  1.91it/s]
+2026-12-25 17:10:29,557 INFO  ALIVE  latency 14/27 done, 0 failed, about 40m52s left
+2026-12-25 17:10:29,558 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  43%|████▎     | 3/7 [00:01<00:01,  2.33it/s]
+2026-12-25 17:10:59,570 INFO  ALIVE  latency 14/27 done, 0 failed, about 41m20s left
+2026-12-25 17:10:59,571 INFO         | latency/bm25+siglip2+rocchio+reranker: Batches:  29%|██▊       | 2/7 [00:01<00:03,  1.53it/s]
+2026-12-25 17:11:16,076 INFO  DONE   15/27 latency/bm25+siglip2+rocchio+reranker 5m54s recall@1=0.370 recall@5=0.520 recall@10=0.610 mrr@10=0.442 p95=4335ms
+2026-12-25 17:11:16,078 INFO  START  latency/clip
+2026-12-25 17:11:27,082 INFO  DONE   16/27 latency/clip 0m11s recall@1=0.200 recall@5=0.470 recall@10=0.570 mrr@10=0.317 p95=33ms
+2026-12-25 17:11:27,084 INFO  START  latency/clip+reranker
+2026-12-25 17:11:29,585 INFO  ALIVE  latency 16/27 done, 0 failed, about 30m56s left
+2026-12-25 17:11:29,585 INFO         | latency/clip+reranker: no output yet
+2026-12-25 17:11:59,597 INFO  ALIVE  latency 16/27 done, 0 failed, about 31m17s left
+2026-12-25 17:11:59,597 INFO         | latency/clip+reranker: Batches:  50%|█████     | 2/4 [00:01<00:01,  1.46it/s]
+2026-12-25 17:12:29,609 INFO  ALIVE  latency 16/27 done, 0 failed, about 31m38s left
+2026-12-25 17:12:29,610 INFO         | latency/clip+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.26it/s]
+2026-12-25 17:12:59,620 INFO  ALIVE  latency 16/27 done, 0 failed, about 31m58s left
+2026-12-25 17:12:59,620 INFO         | latency/clip+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.14it/s]
+2026-12-25 17:13:29,632 INFO  ALIVE  latency 16/27 done, 0 failed, about 32m19s left
+2026-12-25 17:13:29,633 INFO         | latency/clip+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  2.06it/s]
+2026-12-25 17:13:59,644 INFO  ALIVE  latency 16/27 done, 0 failed, about 32m40s left
+2026-12-25 17:13:59,645 INFO         | latency/clip+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:14:29,654 INFO  ALIVE  latency 16/27 done, 0 failed, about 33m00s left
+2026-12-25 17:14:29,655 INFO         | latency/clip+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.11it/s]
+2026-12-25 17:14:33,156 INFO  DONE   17/27 latency/clip+reranker 3m06s recall@1=0.360 recall@5=0.580 recall@10=0.650 mrr@10=0.442 p95=2214ms
+2026-12-25 17:14:33,158 INFO  START  latency/clip+rocchio
+2026-12-25 17:14:44,663 INFO  DONE   18/27 latency/clip+rocchio 0m11s recall@1=0.190 recall@5=0.300 recall@10=0.480 mrr@10=0.254 p95=35ms
+2026-12-25 17:14:44,665 INFO  START  latency/clip+rocchio+reranker
+2026-12-25 17:14:59,669 INFO  ALIVE  latency 18/27 done, 0 failed, about 24m15s left
+2026-12-25 17:14:59,670 INFO         | latency/clip+rocchio+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:02,  1.34it/s]
+2026-12-25 17:15:29,679 INFO  ALIVE  latency 18/27 done, 0 failed, about 24m30s left
+2026-12-25 17:15:29,679 INFO         | latency/clip+rocchio+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  2.43it/s]
+2026-12-25 17:15:59,688 INFO  ALIVE  latency 18/27 done, 0 failed, about 24m45s left
+2026-12-25 17:15:59,689 INFO         | latency/clip+rocchio+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.02it/s]
+2026-12-25 17:16:29,698 INFO  ALIVE  latency 18/27 done, 0 failed, about 25m00s left
+2026-12-25 17:16:29,699 INFO         | latency/clip+rocchio+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  2.06it/s]
+2026-12-25 17:16:59,710 INFO  ALIVE  latency 18/27 done, 0 failed, about 25m15s left
+2026-12-25 17:16:59,711 INFO         | latency/clip+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:01<00:01,  1.70it/s]
+2026-12-25 17:17:29,721 INFO  ALIVE  latency 18/27 done, 0 failed, about 25m30s left
+2026-12-25 17:17:29,722 INFO         | latency/clip+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.34it/s]
+2026-12-25 17:17:52,229 INFO  DONE   19/27 latency/clip+rocchio+reranker 3m07s recall@1=0.360 recall@5=0.550 recall@10=0.620 mrr@10=0.436 p95=2243ms
+2026-12-25 17:17:52,231 INFO  START  latency/laion
+2026-12-25 17:17:59,734 INFO  ALIVE  latency 19/27 done, 0 failed, about 21m41s left
+2026-12-25 17:17:59,734 INFO         | latency/laion: 2026-12-25 17:17:59,674 INFO 20/100 queries, recall@10 so far 0.500, 27 ms per query
+2026-12-25 17:18:03,236 INFO  DONE   20/27 latency/laion 0m11s recall@1=0.260 recall@5=0.480 recall@10=0.610 mrr@10=0.361 p95=31ms
+2026-12-25 17:18:03,238 INFO  START  latency/laion+reranker
+2026-12-25 17:18:29,747 INFO  ALIVE  latency 20/27 done, 0 failed, about 18m12s left
+2026-12-25 17:18:29,748 INFO         | latency/laion+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.92it/s]
+2026-12-25 17:18:59,756 INFO  ALIVE  latency 20/27 done, 0 failed, about 18m22s left
+2026-12-25 17:18:59,757 INFO         | latency/laion+reranker: Batches:  50%|█████     | 2/4 [00:01<00:01,  1.85it/s]
+2026-12-25 17:19:29,765 INFO  ALIVE  latency 20/27 done, 0 failed, about 18m33s left
+2026-12-25 17:19:29,765 INFO         | latency/laion+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.89it/s]
+2026-12-25 17:19:59,772 INFO  ALIVE  latency 20/27 done, 0 failed, about 18m43s left
+2026-12-25 17:19:59,773 INFO         | latency/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:20:29,781 INFO  ALIVE  latency 20/27 done, 0 failed, about 18m54s left
+2026-12-25 17:20:29,782 INFO         | latency/laion+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.60it/s]
+2026-12-25 17:20:59,790 INFO  ALIVE  latency 20/27 done, 0 failed, about 19m04s left
+2026-12-25 17:20:59,790 INFO         | latency/laion+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:21:07,792 INFO  DONE   21/27 latency/laion+reranker 3m04s recall@1=0.380 recall@5=0.550 recall@10=0.680 mrr@10=0.465 p95=2126ms
+2026-12-25 17:21:07,794 INFO  START  latency/laion+rocchio
+2026-12-25 17:21:19,799 INFO  DONE   22/27 latency/laion+rocchio 0m12s recall@1=0.230 recall@5=0.430 recall@10=0.540 mrr@10=0.318 p95=36ms
+2026-12-25 17:21:19,800 INFO  START  latency/laion+rocchio+reranker
+2026-12-25 17:21:29,804 INFO  ALIVE  latency 22/27 done, 0 failed, about 12m30s left
+2026-12-25 17:21:29,804 INFO         | latency/laion+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.29it/s]
+2026-12-25 17:21:59,814 INFO  ALIVE  latency 22/27 done, 0 failed, about 12m37s left
+2026-12-25 17:21:59,815 INFO         | latency/laion+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:22:29,825 INFO  ALIVE  latency 22/27 done, 0 failed, about 12m43s left
+2026-12-25 17:22:29,825 INFO         | latency/laion+rocchio+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.05it/s]
+2026-12-25 17:22:59,835 INFO  ALIVE  latency 22/27 done, 0 failed, about 12m50s left
+2026-12-25 17:22:59,835 INFO         | latency/laion+rocchio+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  1.87it/s]
+2026-12-25 17:23:29,847 INFO  ALIVE  latency 22/27 done, 0 failed, about 12m57s left
+2026-12-25 17:23:29,848 INFO         | latency/laion+rocchio+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:23:59,862 INFO  ALIVE  latency 22/27 done, 0 failed, about 13m04s left
+2026-12-25 17:23:59,863 INFO         | latency/laion+rocchio+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:00,  3.10it/s]
+2026-12-25 17:24:23,874 INFO  DONE   23/27 latency/laion+rocchio+reranker 3m04s recall@1=0.370 recall@5=0.560 recall@10=0.640 mrr@10=0.458 p95=2122ms
+2026-12-25 17:24:23,876 INFO  START  latency/siglip2
+2026-12-25 17:24:29,878 INFO  ALIVE  latency 23/27 done, 0 failed, about 10m05s left
+2026-12-25 17:24:29,878 INFO         | latency/siglip2: 2026-12-25 17:24:29,177 INFO Loading pipeline siglip2 on cpu
+2026-12-25 17:24:42,384 INFO  DONE   24/27 latency/siglip2 0m18s recall@1=0.420 recall@5=0.640 recall@10=0.720 mrr@10=0.512 p95=87ms
+2026-12-25 17:24:42,386 INFO  START  latency/siglip2+reranker
+2026-12-25 17:24:59,892 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m18s left
+2026-12-25 17:24:59,892 INFO         | latency/siglip2+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.61it/s]
+2026-12-25 17:25:29,906 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m22s left
+2026-12-25 17:25:29,906 INFO         | latency/siglip2+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.17it/s]
+2026-12-25 17:25:59,919 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m26s left
+2026-12-25 17:25:59,920 INFO         | latency/siglip2+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.93it/s]
+2026-12-25 17:26:29,932 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m30s left
+2026-12-25 17:26:29,933 INFO         | latency/siglip2+reranker: Batches: 100%|██████████| 4/4 [00:02<00:00,  1.95it/s]
+2026-12-25 17:26:59,946 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m33s left
+2026-12-25 17:26:59,947 INFO         | latency/siglip2+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  1.98it/s]
+2026-12-25 17:27:29,959 INFO  ALIVE  latency 24/27 done, 0 failed, about 7m37s left
+2026-12-25 17:27:29,960 INFO         | latency/siglip2+reranker: Batches:   0%|          | 0/4 [00:00<?, ?it/s]
+2026-12-25 17:27:57,970 INFO  DONE   25/27 latency/siglip2+reranker 3m15s recall@1=0.390 recall@5=0.570 recall@10=0.690 mrr@10=0.475 p95=2144ms
+2026-12-25 17:27:57,972 INFO  START  latency/siglip2+rocchio
+2026-12-25 17:27:59,973 INFO  ALIVE  latency 25/27 done, 0 failed, about 4m55s left
+2026-12-25 17:27:59,973 INFO         | latency/siglip2+rocchio: no output yet
+2026-12-25 17:28:16,979 INFO  DONE   26/27 latency/siglip2+rocchio 0m19s recall@1=0.330 recall@5=0.570 recall@10=0.650 mrr@10=0.429 p95=95ms
+2026-12-25 17:28:16,981 INFO  START  latency/siglip2+rocchio+reranker
+2026-12-25 17:28:29,985 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m23s left
+2026-12-25 17:28:29,986 INFO         | latency/siglip2+rocchio+reranker: Batches:  75%|███████▌  | 3/4 [00:01<00:00,  2.04it/s]
+2026-12-25 17:28:59,997 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m24s left
+2026-12-25 17:28:59,998 INFO         | latency/siglip2+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.53it/s]
+2026-12-25 17:29:30,010 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m25s left
+2026-12-25 17:29:30,010 INFO         | latency/siglip2+rocchio+reranker: Batches:  25%|██▌       | 1/4 [00:00<00:01,  2.05it/s]
+2026-12-25 17:30:00,028 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m26s left
+2026-12-25 17:30:00,029 INFO         | latency/siglip2+rocchio+reranker: Batches: 100%|██████████| 4/4 [00:01<00:00,  2.52it/s]
+2026-12-25 17:30:30,044 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m27s left
+2026-12-25 17:30:30,045 INFO         | latency/siglip2+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:00<00:00,  2.09it/s]
+2026-12-25 17:31:00,056 INFO  ALIVE  latency 26/27 done, 0 failed, about 2m28s left
+2026-12-25 17:31:00,057 INFO         | latency/siglip2+rocchio+reranker: Batches:  50%|█████     | 2/4 [00:01<00:01,  1.60it/s]
+2026-12-25 17:31:26,563 INFO  DONE   27/27 latency/siglip2+rocchio+reranker 3m09s recall@1=0.400 recall@5=0.610 recall@10=0.720 mrr@10=0.492 p95=2151ms
+2026-12-25 17:31:28,090 INFO  FINISHED, summary in evaluation/results/59681c23/summary.md
+2026-12-25 17:45:21,070 INFO  STAGE final, results in evaluation/results/59681c23, device cuda
+2026-12-25 17:45:21,196 INFO  PHASE indexes: 2 jobs, 2 done before
+2026-12-25 17:45:21,209 INFO  PHASE test: 2 jobs, 0 done before
+2026-12-25 17:45:21,211 INFO  START  test/course
+2026-12-25 17:45:21,212 INFO  START  test/siglip2
+2026-12-25 17:45:47,222 INFO  DONE   1/2 test/siglip2 0m26s recall@1=0.436 recall@5=0.658 recall@10=0.748 mrr@10=0.536 p95=18ms
+2026-12-25 17:45:51,224 INFO  ALIVE  test 1/2 done, 0 failed, about 0m30s left
+2026-12-25 17:45:51,224 INFO         | test/course: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 17:46:21,233 INFO  ALIVE  test 1/2 done, 0 failed, about 1m00s left
+2026-12-25 17:46:21,234 INFO         | test/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 19.85it/s]
+2026-12-25 17:46:51,242 INFO  ALIVE  test 1/2 done, 0 failed, about 1m30s left
+2026-12-25 17:46:51,243 INFO         | test/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 18.28it/s]
+2026-12-25 17:47:21,252 INFO  ALIVE  test 1/2 done, 0 failed, about 2m00s left
+2026-12-25 17:47:21,254 INFO         | test/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 19.77it/s]
+2026-12-25 17:47:51,264 INFO  ALIVE  test 1/2 done, 0 failed, about 2m30s left
+2026-12-25 17:47:51,266 INFO         | test/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 20.11it/s]
+2026-12-25 17:48:21,278 INFO  ALIVE  test 1/2 done, 0 failed, about 3m00s left
+2026-12-25 17:48:21,280 INFO         | test/course: Batches: 100%|██████████| 1/1 [00:00<00:00, 14.90it/s]
+2026-12-25 17:48:51,288 INFO  ALIVE  test 1/2 done, 0 failed, about 3m30s left
+2026-12-25 17:48:51,289 INFO         | test/course: Batches:   0%|          | 0/6 [00:00<?, ?it/s]
+2026-12-25 17:49:21,296 INFO  ALIVE  test 1/2 done, 0 failed, about 4m00s left
+2026-12-25 17:49:21,298 INFO         | test/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 17:49:39,803 INFO  DONE   2/2 test/course 4m18s recall@1=0.226 recall@5=0.393 recall@10=0.477 mrr@10=0.299 p95=355ms
+2026-12-25 17:49:39,816 INFO  PHASE test-latency: 2 jobs, 0 done before
+2026-12-25 17:49:39,818 INFO  START  test-latency/course
+2026-12-25 17:50:09,825 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:50:09,825 INFO         | test-latency/course: Batches:  29%|██▊       | 2/7 [00:00<00:01,  4.36it/s]
+2026-12-25 17:50:39,832 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:50:39,832 INFO         | test-latency/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 17:51:09,839 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:51:09,840 INFO         | test-latency/course: Batches:   0%|          | 0/7 [00:00<?, ?it/s]
+2026-12-25 17:51:39,846 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:51:39,848 INFO         | test-latency/course: Batches:  43%|████▎     | 3/7 [00:00<00:01,  3.40it/s]
+2026-12-25 17:52:09,857 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:52:09,858 INFO         | test-latency/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 17:52:39,866 INFO  ALIVE  test-latency 0/2 done, 0 failed, about unknown left
+2026-12-25 17:52:39,867 INFO         | test-latency/course: Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+2026-12-25 17:52:59,873 INFO  DONE   1/2 test-latency/course 3m20s recall@1=0.220 recall@5=0.410 recall@10=0.480 mrr@10=0.307 p95=2544ms
+2026-12-25 17:52:59,876 INFO  START  test-latency/siglip2
+2026-12-25 17:53:09,879 INFO  ALIVE  test-latency 1/2 done, 0 failed, about 3m30s left
+2026-12-25 17:53:09,879 INFO         | test-latency/siglip2: 2026-12-25 17:53:09,802 INFO 20/100 queries, recall@10 so far 0.850, 86 ms per query
+2026-12-25 17:53:18,382 INFO  DONE   2/2 test-latency/siglip2 0m18s recall@1=0.440 recall@5=0.660 recall@10=0.730 mrr@10=0.535 p95=90ms
+2026-12-25 17:53:20,579 INFO  FINISHED, summary in evaluation/results/59681c23/summary.md
