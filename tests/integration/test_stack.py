@@ -1,7 +1,6 @@
 import asyncio
 import os
 import secrets
-import time
 from collections import Counter
 
 import pytest
@@ -15,10 +14,15 @@ pytestmark = pytest.mark.skipif(not STACK_URL, reason="TEBEI_STACK_URL is not se
 
 @pytest.fixture
 async def stack():
-    """Return a client of the running stack, at the start of a rate limit window."""
+    """Return a client of the running stack."""
     async with AsyncClient(base_url=STACK_URL, timeout=60) as client:
-        await asyncio.sleep(61 - time.time() % 60)
         yield client
+
+
+@pytest.fixture
+async def unused_rate_limit():
+    """Wait until the photo searches of other tests no longer count."""
+    await asyncio.sleep(61)
 
 
 async def test_search_works_through_the_load_balancer(stack):
@@ -35,7 +39,7 @@ async def test_nginx_serves_the_page_and_its_files(stack):
         assert "max-age" in response.headers["cache-control"]
 
 
-async def test_uploaded_photo_is_found_by_every_replica(stack):
+async def test_uploaded_photo_is_found_by_every_replica(stack, unused_rate_limit):
     photo = png(tuple(secrets.token_bytes(3)))
     uploaded = await stack.post(
         "/api/upload/image", files={"image": ("new.png", photo)}, data={"caption": "A zebra."}
@@ -51,7 +55,7 @@ async def test_uploaded_photo_is_found_by_every_replica(stack):
     assert (await stack.get(uploaded.json()["image_url"])).content == photo
 
 
-async def test_replicas_share_one_rate_limit(stack):
+async def test_replicas_share_one_rate_limit(stack, unused_rate_limit):
     responses = [
         await stack.post(
             "/api/search/image",
