@@ -1,6 +1,5 @@
 {
  "commit": "0540e118dc7e6f1712172f9d7ed5c941289d763d",
- "course_commit": "fbe5760",
  "platform": "Linux-5.15.0-202-generic-x86_64-with-glibc2.39",
  "python": "3.11.18",
  "gpu": "NVIDIA GeForce RTX 3090",

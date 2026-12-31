@@ -22,7 +22,6 @@ ENV/
 # Data & index (usually large — store in DVC or cloud)
 data/raw/
 data/index/
-data/index-course/
 evaluation/logs/
 evaluation/results/*/logs/
 evaluation/results/*-uncommitted/

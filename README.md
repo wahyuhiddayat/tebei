@@ -9,31 +9,37 @@
 [![CI](https://github.com/wahyuhiddayat/tebei/actions/workflows/ci.yml/badge.svg)](https://github.com/wahyuhiddayat/tebei/actions/workflows/ci.yml)
 
 tebei was built by three students for the Information Retrieval course at
-Universitas Indonesia (2025/2026). The course version combined CLIP, BM25,
-Rocchio feedback, and a cross-encoder reranker. This version comes from measuring
-those components: most of them did not earn their cost, so they were removed.
+Universitas Indonesia (2025/2026). It searches with one image model, SigLIP 2, which
+was chosen by comparing 26 combinations of image models, BM25, Rocchio feedback, and a
+cross-encoder reranker. The [slides](docs/tebei-slides.pdf) tell the whole story.
 
 ## Results
 
 Each query describes one photo, and the system must find that photo among all
 31,783. These 1,000 test queries were not used to choose the system.
 
-| System | Recall@1 | Recall@10 | p95 search time (CPU) |
-|---|---|---|---|
-| Course version | 22.6% | 47.7% | 2.54 s |
-| **This version** | **43.6%** | **74.8%** | **0.09 s** |
+| Recall@1 | Recall@10 | p95 search time (CPU) |
+|---|---|---|
+| 43.6% | 74.8% | 0.09 s |
 
-Recall@10 rose by 27.1 points (95% interval 23.6 to 30.6).
+### How the System Was Chosen
 
-The components were chosen on 1,000 other queries by comparing all 26 possible
-combinations with a rule that was fixed before the comparison:
+1. **Start with the usual techniques.** CLIP finds photos by their content, BM25
+   matches words in captions, Rocchio feedback adjusts the query, and a reranker
+   reorders the results. All four together reach 66.8% Recall@10 and take 4.33 s.
+2. **Measure each one.** Three image models and the other techniques give 26 possible
+   combinations. All were scored on the same 1,000 development queries.
+3. **Pick by a fixed rule.** Among the systems that answer within 1 second and score
+   within 2 points of the best, the one with the fewest components wins.
+
+SigLIP 2 alone won, with 71.0% Recall@10 in 0.09 s:
 
 | Component | Decision | Reason |
 |---|---|---|
-| SigLIP 2 | Kept | Alone it ties the best Recall@10, 71.0% |
-| BM25 | Removed | Adds 0.0 points to SigLIP 2 |
-| Rocchio feedback | Removed | Never raised Recall@10 in 12 comparisons |
-| Reranker | Removed | More than 1 second per search |
+| SigLIP 2 | Used | Alone it ties the best Recall@10, 71.0% |
+| BM25 | Not used | Adds 0.0 points to SigLIP 2 |
+| Rocchio feedback | Not used | Never raised Recall@10 in 12 comparisons |
+| Reranker | Not used | More than 1 second per search |
 
 Only one photo counts as correct for each query, although others may fit too. The
 scores therefore compare systems and do not state how often users are satisfied.
@@ -410,7 +416,7 @@ python -m evaluation.score_search --baseline evaluation/results/59681c23/text/si
 
 It should report about 71.0% Recall@10. Use `--split test` for the 1,000 test queries
 and `--indonesian` for the Indonesian ones. The comparison of all 26 systems needs
-the removed components, which are in commit `5194071`.
+the other components, which are in commit `5194071`.
 [docs/evaluation.md](docs/evaluation.md) explains both.
 
 ### Linting
@@ -446,9 +452,8 @@ are found equally well.
 so an approximate index would only add errors. The index records the model it was
 built with, and the app refuses an index of another model.
 
-**Local translation.** The course version read Google Translate's web page, which
-refused all 100 requests in the evaluation. The local model needs no key and cannot
-be blocked.
+**Local translation.** The local model needs no key and cannot be blocked. Google
+Translate's web page refused all 100 requests in the evaluation.
 
 **Qdrant instead of Elasticsearch.** The search only compares vectors, so a vector
 database is enough. Its exact mode returns the same photos as the evaluated index.
@@ -464,11 +469,6 @@ For millions of photos, `EXACT_SEARCH=false` switches to its approximate index.
   people typed.
 - The scaled setup shares a folder of photos, so it runs on one machine.
 - Replicas read autocomplete words at startup, so they miss the words of new uploads.
-
-## Course Documents
-
-`tebei-documentation.pdf` and `tebei - Presentation.pdf` are the report and slides
-that were handed in for the course. They describe the course version, not this one.
 
 ## Team
 

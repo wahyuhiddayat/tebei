@@ -4,7 +4,6 @@
 
 Selected by the fixed rule: **siglip2**.
 
-- siglip2 against course: +26.3 points Recall@10, 95% interval +22.5 to +29.9.
 - bm25+siglip2 against siglip2: +0.0 points Recall@10, 95% interval -2.8 to +2.8.
 
 | System | R@1 | R@5 | R@10 | MRR@10 | p50 | p95 | R@10, half captioned |
@@ -35,7 +34,6 @@ Selected by the fixed rule: **siglip2**.
 | bm25 | 26.0% | 43.9% | 50.8% | 0.334 | 0.10 s | 0.18 s | 31.1% |
 | clip | 21.7% | 39.9% | 49.1% | 0.296 | 0.03 s | 0.03 s | 49.1% |
 | clip+rocchio | 16.2% | 33.6% | 45.6% | 0.240 | 0.03 s | 0.04 s | 45.6% |
-| course | 21.6% | 36.0% | 44.7% | 0.281 | 1.61 s | 2.17 s | 27.7% |
 
 ## Effect of each component on Recall@10
 
@@ -57,13 +55,9 @@ Selected by the fixed rule: **siglip2**.
 | siglip2+rocchio | 99.5% | 100.0% |
 | clip | 98.5% | 100.0% |
 | clip+rocchio | 95.5% | 99.5% |
-| course | 92.5% | 95.5% |
 
 ## Test queries
-
-siglip2 against course: +27.1 points Recall@10, 95% interval +23.6 to +30.6.
 
 | System | R@1 | R@5 | R@10 | MRR@10 | p50 | p95 |
 | --- | --- | --- | --- | --- | --- | --- |
 | **siglip2** | 43.6% | 65.8% | 74.8% | 0.536 | 0.09 s | 0.09 s |
-| course | 22.6% | 39.3% | 47.7% | 0.299 | 1.73 s | 2.54 s |

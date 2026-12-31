@@ -1,6 +1,6 @@
 # Search Evaluation
 
-The evaluation decided which search components tebei keeps. It scored every
+The evaluation decided which search components tebei uses. It scored every
 possible combination of them on the same queries, as equals. No component was
 assumed to be part of the best system.
 
@@ -13,8 +13,7 @@ assumed to be part of the best system.
 | Rocchio | off, on (needs an image model) |
 | Reranker | off, on |
 
-This gives 26 combinations. The unchanged course version, commit `fbe5760`, is
-scored next to them for comparison and cannot be selected.
+This gives 26 combinations.
 
 ## Method
 
@@ -44,7 +43,7 @@ This rule was set before the 26 combinations were compared. The 1-second and
 2. Find the highest Recall@10 among the rest.
 3. Keep the systems less than 2 points below it.
 4. Choose the one with the fewest components, then the one with the higher score.
-5. Score it once on the test queries, together with the course version.
+5. Score it once on the test queries.
 
 ## Results
 
@@ -52,8 +51,7 @@ This rule was set before the 26 combinations were compared. The 1-second and
 files next to it hold the scores, search times, and rank of every query, and
 `environment.json` holds the machine and package versions.
 
-The rule selected SigLIP 2 alone. On the test queries it reached 74.8% Recall@10,
-against 47.7% for the course version.
+The rule selected SigLIP 2 alone. On the test queries it reached 74.8% Recall@10.
 
 ## Indonesian Queries
 
@@ -72,22 +70,22 @@ so its quality could not be measured.
 
 ## Repeating the Comparison
 
-The removed components and the comparison tools are in commit `5194071`. Its
+The other components and the comparison tools are in commit `5194071`. Its
 `docs/evaluation.md` explains how to run them on a rented GPU machine:
 
 ```bash
 git checkout 5194071
 ```
 
-The current code can be scored on the same queries:
+The app can be scored on the same queries:
 
 ```bash
 python -m evaluation.score_search --baseline evaluation/results/59681c23/text/siglip2.json
 python -m evaluation.score_search --indonesian
 ```
 
-After the cleanup, all 1,000 English development queries and the first 200
-Indonesian ones returned the target photo at the same rank as in the comparison.
+In the app, all 1,000 English development queries and the first 200 Indonesian ones
+returned the target photo at the same rank as in the comparison.
 
 ## Limits
 
@@ -95,8 +93,6 @@ Indonesian ones returned the target photo at the same rank as in the comparison.
   systems. They do not state how often users are satisfied.
 - Queries and indexed captions describe the same photos in similar words, which
   favors BM25 and the reranker. The half-caption test shows this dependence.
-- The course version differs from the current code in many ways at once, so the
-  gap does not show which fix caused it.
 - SigLIP 2 is about 2.5 times larger than the CLIP models. A higher score means
   that it suits tebei better, not that its design is better.
 - The image models were trained on web data that may include Flickr photos.
